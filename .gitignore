@@ -1,0 +1,10 @@
+config.json
+config_email.py
+dati/
+__pycache__/
+*.pyc
+dist/
+prova_*.py
+patch_agenda.py
+diagnosi_ai.py
+*.bak*

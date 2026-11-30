@@ -8,8 +8,7 @@ FILE = base.DATI / "memoria.json"
 STORIA = base.DATI / "conversazione.json"
 _blocco = threading.Lock()
 
-INIZIALI = ["Si chiama Francesco.", "Vive a Gubbio, in Italia.", "Parla italiano e usa Windows 11.",
-            "Ha un account Gmail personale e un account Outlook di lavoro."]
+INIZIALI = ["Parla italiano e usa Windows."]
 
 
 def _leggi(f, predefinito):
