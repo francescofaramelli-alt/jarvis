@@ -3680,16 +3680,12 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       function el(t, s, x) { var e = document.createElement(t); if (s) e.style.cssText = s; if (x) e.textContent = x; return e; }
       function campo(et, ph, tipo) { c.appendChild(el("div", "margin:12px 0 4px;color:#5fe3ff;letter-spacing:2px;font-size:11px", et)); var i = el("input", "width:100%;box-sizing:border-box;padding:9px;background:#02070d;border:1px solid #1d5f7a;border-radius:6px;color:#fff;font:14px sans-serif"); i.placeholder = ph; i.type = tipo || "text"; c.appendChild(i); return i; }
       c.appendChild(el("div", "font-size:20px;letter-spacing:4px;color:#5fe3ff", "BENVENUTO IN JARVIS"));
-      c.appendChild(el("div", "margin-top:8px;color:#9cc6d6", "Tre cose veloci per iniziare. Puoi saltare tutto e cambiare in seguito dalle Impostazioni."));
+      c.appendChild(el("div", "margin-top:8px;color:#9cc6d6", "Due cose veloci per iniziare. Puoi saltare e cambiare tutto in seguito dalle Impostazioni."));
       var nome = campo("COME TI CHIAMI", "es. Marco"), citta = campo("LA TUA CITTA'", "es. Perugia");
-      var chiave = campo("CHIAVE AI GRATUITA (GEMINI)", "incolla qui la chiave", "password");
-      var lk = el("button", "margin-top:8px;padding:7px 12px;background:#07344d;color:#5fe3ff;border:1px solid #5fe3ff;border-radius:6px;cursor:pointer;font:600 12px sans-serif;letter-spacing:1px", "CREA LA CHIAVE (SI APRE IL BROWSER)");
-      lk.onclick = function () { if (a.apri) a.apri("https://aistudio.google.com/apikey"); }; c.appendChild(lk);
-      c.appendChild(el("div", "margin-top:6px;color:#7fa9b9;font-size:12px", "Accedi con il tuo account Google, premi Create API key e copia il codice. E' gratuita e serve per far rispondere Jarvis."));
       var msg = el("div", "margin-top:10px;color:#ffb36b;min-height:18px"), riga = el("div", "display:flex;gap:10px;margin-top:14px");
       function chiudi() { Promise.resolve(a.benvenuto_fatto && a.benvenuto_fatto()).then(function () { v.remove(); }, function () { v.remove(); }); }
       var ok = el("button", "flex:1;padding:10px;background:#0a5a7a;color:#fff;border:1px solid #5fe3ff;border-radius:6px;cursor:pointer;font:700 13px sans-serif;letter-spacing:2px", "SALVA E INIZIA");
-      ok.onclick = function () { var d = {nome: nome.value.trim(), citta: citta.value.trim()}; if (chiave.value.trim()) d.chiavi = {gemini: chiave.value.trim()}; msg.textContent = "Salvo..."; Promise.resolve(a.impostazioni_salva(d)).then(chiudi, chiudi); };
+      ok.onclick = function () { var d = {nome: nome.value.trim(), citta: citta.value.trim()}; msg.textContent = "Salvo..."; Promise.resolve(a.impostazioni_salva(d)).then(chiudi, chiudi); };
       var sk = el("button", "padding:10px 14px;background:transparent;color:#9cc6d6;border:1px solid #1d5f7a;border-radius:6px;cursor:pointer;font:600 12px sans-serif", "SALTA");
       sk.onclick = chiudi; riga.appendChild(ok); riga.appendChild(sk); c.appendChild(msg); c.appendChild(riga); v.appendChild(c); document.body.appendChild(v);
     });

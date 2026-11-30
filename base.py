@@ -30,6 +30,9 @@ PREDEFINITE = {
     "mail_importanti": [], "proxy_url": "", "proxy_chiave": "",
 }
 
+# Due edizioni: "prime" (la tua, con Spotify) e "distribuzione" (installata dall'installer, musica su YouTube)
+EDIZIONE = "distribuzione" if (RADICE / "installato.flag").exists() else "prime"
+
 NUOVO_UTENTE = not FILE_CONFIG.exists()
 if NUOVO_UTENTE:
     FILE_CONFIG.write_text(json.dumps(PREDEFINITE, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -38,6 +41,8 @@ with open(FILE_CONFIG, encoding="utf-8-sig") as f:
     CONFIG = json.load(f)
 for _k, _v in PREDEFINITE.items():
     CONFIG.setdefault(_k, _v)
+if EDIZIONE == "distribuzione":
+    CONFIG["musica"] = "youtube"
 
 
 def data_testo(dt=None):

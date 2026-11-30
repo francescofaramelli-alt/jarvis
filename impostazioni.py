@@ -35,7 +35,8 @@ def leggi():
         "nome": c.get("nome_utente") or _nome_in_memoria(),
         "citta": c.get("citta", ""),
         "voce": c.get("voce", VOCI[0]),
-        "musica": "spotify" if c.get("musica") == "spotify" else "youtube",
+        "musica": "spotify" if (c.get("musica") == "spotify" and base.EDIZIONE == "prime") else "youtube",
+        "edizione": base.EDIZIONE,
         "usa_outlook": bool(c.get("usa_outlook")),
         "google_presente": bool(c.get("google_ical")),
         "briefing_automatico": bool(c.get("briefing_automatico")),
@@ -89,7 +90,7 @@ def salva(d):
                 pass
     if d.get("voce") in VOCI:
         cfg["voce"] = d["voce"]
-    if d.get("musica") in ("spotify", "youtube"):
+    if d.get("musica") == "youtube" or (d.get("musica") == "spotify" and base.EDIZIONE == "prime"):
         cfg["musica"] = d["musica"]
     for k in ("usa_outlook", "briefing_automatico", "briefing_notizie", "whatsapp", "whatsapp_avvisi", "whatsapp_telefono", "agenda_conflitti", "agenda_pranzo", "sentinel_avvisi"):
         if k in d:
