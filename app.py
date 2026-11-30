@@ -766,6 +766,40 @@ class Api:
         except Exception as e:
             return {"ok": False, "msg": "Non riesco ad aprire la bozza: " + str(e)}
 
+    _chiave_att = {"trovata": False, "attivo": False}
+
+    def chiave_attendi(self):
+        """Dopo il clic sul pulsante: per 5 minuti guarda gli appunti; se compare una chiave Gemini la salva da sola."""
+        import re as _re
+        import subprocess as _sp
+        st = Api._chiave_att
+        if st["attivo"]:
+            return {"ok": True}
+        st["attivo"], st["trovata"] = True, False
+
+        def lavoro():
+            fine = time.time() + 300
+            try:
+                while time.time() < fine and not st["trovata"]:
+                    try:
+                        r = _sp.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], capture_output=True, text=True,
+                                    timeout=8, creationflags=0x08000000)
+                        m = _re.search(r"AIza[0-9A-Za-z_\-]{35}", r.stdout or "")
+                        if m:
+                            impostazioni.salva({"chiavi": {"gemini": m.group(0)}})
+                            st["trovata"] = True
+                            break
+                    except Exception:
+                        pass
+                    time.sleep(1.5)
+            finally:
+                st["attivo"] = False
+        threading.Thread(target=lavoro, daemon=True).start()
+        return {"ok": True}
+
+    def chiave_stato(self):
+        return {"trovata": bool(Api._chiave_att["trovata"]), "attiva": bool(Api._chiave_att["attivo"])}
+
     def benvenuto_serve(self):
         """Primo avvio di un nuovo utente: niente nome, niente chiavi, benvenuto mai completato."""
         try:

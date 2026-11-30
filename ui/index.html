@@ -1490,7 +1490,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     for (var k = 15; k <= 22; k++) { var p = document.createElement("option"); p.value = k; p.textContent = "alle " + k; $("i-fin").appendChild(p); }
   })();
   function riempiImp(d) {
-    $("i-nome").value = d.nome || ""; $("i-citta").value = d.citta || ""; $("i-voce").value = d.voce || "it-IT-IsabellaNeural"; $("i-musica").value = d.musica || "spotify";
+    $("i-nome").value = d.nome || ""; $("i-citta").value = d.citta || ""; $("i-voce").value = d.voce || "it-IT-IsabellaNeural"; $("i-musica").value = d.musica || "youtube"; if (d.edizione === "distribuzione") { var cm = $("i-musica").closest(".campo"); if (cm) cm.style.display = "none"; $("i-musica").value = "youtube"; }
     $("i-ant").value = String(d.agenda_anticipo != null ? d.agenda_anticipo : 10);
     $("i-conf").checked = d.agenda_conflitti !== false; $("i-pra").checked = d.agenda_pranzo !== false;
     $("i-ini").value = String(d.agenda_inizio || 9); $("i-fin").value = String(d.agenda_fine || 18);
@@ -3680,10 +3680,18 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       function el(t, s, x) { var e = document.createElement(t); if (s) e.style.cssText = s; if (x) e.textContent = x; return e; }
       function campo(et, ph, tipo) { c.appendChild(el("div", "margin:12px 0 4px;color:#5fe3ff;letter-spacing:2px;font-size:11px", et)); var i = el("input", "width:100%;box-sizing:border-box;padding:9px;background:#02070d;border:1px solid #1d5f7a;border-radius:6px;color:#fff;font:14px sans-serif"); i.placeholder = ph; i.type = tipo || "text"; c.appendChild(i); return i; }
       c.appendChild(el("div", "font-size:20px;letter-spacing:4px;color:#5fe3ff", "BENVENUTO IN JARVIS"));
-      c.appendChild(el("div", "margin-top:8px;color:#9cc6d6", "Due cose veloci per iniziare. Puoi saltare e cambiare tutto in seguito dalle Impostazioni."));
+      c.appendChild(el("div", "margin-top:8px;color:#9cc6d6", "Tre cose veloci per iniziare. Puoi saltare e cambiare tutto in seguito dalle Impostazioni."));
       var nome = campo("COME TI CHIAMI", "es. Marco"), citta = campo("LA TUA CITTA'", "es. Perugia");
+      c.appendChild(el("div", "margin:14px 0 4px;color:#5fe3ff;letter-spacing:2px;font-size:11px", "INTELLIGENZA ARTIFICIALE (GRATIS)"));
+      c.appendChild(el("div", "color:#9cc6d6;font-size:13px", "Jarvis ha bisogno di una chiave gratuita di Google per rispondere. Premi il pulsante, accedi con il tuo account Google e premi \"Create API key\". Poi copia il codice che compare (icona dei due quadratini): Jarvis lo riconosce da solo."));
+      var ai = el("button", "margin-top:8px;padding:9px 12px;background:#07344d;color:#5fe3ff;border:1px solid #5fe3ff;border-radius:6px;cursor:pointer;font:600 12px sans-serif;letter-spacing:1px", "CREA LA CHIAVE GRATUITA"), aiSt = el("div", "margin-top:6px;font-size:13px;color:#9cc6d6;min-height:18px"), tm = null;
+      ai.onclick = function () {
+        if (a.apri) a.apri("https://aistudio.google.com/apikey"); if (a.chiave_attendi) a.chiave_attendi(); aiSt.style.color = "#9cc6d6"; aiSt.textContent = "In attesa: copia la chiave dalla pagina di Google...";
+        clearInterval(tm); var n = 0; tm = setInterval(function () { n++; Promise.resolve(a.chiave_stato()).then(function (s) { if (s && s.trovata) { clearInterval(tm); aiSt.style.color = "#6fe39a"; aiSt.textContent = "Chiave trovata e salvata. Jarvis e' pronto."; } else if (n > 220) { clearInterval(tm); aiSt.textContent = "Non l'ho trovata: puoi incollarla dopo, in Impostazioni."; } }); }, 1500);
+      };
+      c.appendChild(ai); c.appendChild(aiSt);
       var msg = el("div", "margin-top:10px;color:#ffb36b;min-height:18px"), riga = el("div", "display:flex;gap:10px;margin-top:14px");
-      function chiudi() { Promise.resolve(a.benvenuto_fatto && a.benvenuto_fatto()).then(function () { v.remove(); }, function () { v.remove(); }); }
+      function chiudi() { clearInterval(tm); Promise.resolve(a.benvenuto_fatto && a.benvenuto_fatto()).then(function () { v.remove(); }, function () { v.remove(); }); }
       var ok = el("button", "flex:1;padding:10px;background:#0a5a7a;color:#fff;border:1px solid #5fe3ff;border-radius:6px;cursor:pointer;font:700 13px sans-serif;letter-spacing:2px", "SALVA E INIZIA");
       ok.onclick = function () { var d = {nome: nome.value.trim(), citta: citta.value.trim()}; msg.textContent = "Salvo..."; Promise.resolve(a.impostazioni_salva(d)).then(chiudi, chiudi); };
       var sk = el("button", "padding:10px 14px;background:transparent;color:#9cc6d6;border:1px solid #1d5f7a;border-radius:6px;cursor:pointer;font:600 12px sans-serif", "SALTA");
