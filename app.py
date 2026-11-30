@@ -766,6 +766,27 @@ class Api:
         except Exception as e:
             return {"ok": False, "msg": "Non riesco ad aprire la bozza: " + str(e)}
 
+    def benvenuto_serve(self):
+        """Primo avvio di un nuovo utente: niente nome, niente chiavi, benvenuto mai completato."""
+        try:
+            c = base.CONFIG
+            return {"serve": not c.get("benvenuto_fatto") and not c.get("nome_utente") and not any((c.get("ai_chiavi") or {}).values())}
+        except Exception:
+            return {"serve": False}
+
+    def benvenuto_fatto(self):
+        try:
+            import json as _j
+            with open(base.FILE_CONFIG, encoding="utf-8-sig") as f:
+                cfg = _j.load(f)
+            cfg["benvenuto_fatto"] = True
+            with open(base.FILE_CONFIG, "w", encoding="utf-8") as f:
+                _j.dump(cfg, f, ensure_ascii=False, indent=2)
+            base.CONFIG["benvenuto_fatto"] = True
+        except Exception as e:
+            print("(benvenuto:", e, ")")
+        return {"ok": True}
+
     def impostazioni_leggi(self):
         return impostazioni.leggi()
 
