@@ -38,7 +38,7 @@ def _ddgs():
     if not _dd["provato"]:
         _dd["provato"] = True
         try:
-            subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "ddgs"], timeout=180, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            subprocess.run([base.python_cli(), "-m", "pip", "install", "--quiet", "ddgs"], timeout=180, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             import importlib
             importlib.invalidate_caches()
             from ddgs import DDGS
@@ -48,18 +48,46 @@ def _ddgs():
     return None
 
 
+_agg = {"fatto": False}
+
+
 def _web(domanda, notizie, n=6):
-    DDGS = _ddgs()
-    if DDGS is None:
-        return None
-    with DDGS() as d:
-        if notizie:
-            r = list(d.news(domanda, region="it-it", max_results=n))
-            return [{"titolo": x.get("title", ""), "testo": x.get("body", ""), "url": x.get("url", ""),
-                     "sito": x.get("source", "")} for x in r]
-        r = list(d.text(domanda, region="it-it", max_results=n))
-        return [{"titolo": x.get("title", ""), "testo": x.get("body", ""), "url": x.get("href", ""),
-                 "sito": urllib.parse.urlparse(x.get("href", "")).netloc.replace("www.", "")} for x in r]
+    """Prova piu' motori di ricerca uno dopo l'altro (uno solo puo' dare 'No results'); se tutti falliscono aggiorna ddgs una volta."""
+    for giro in (1, 2):
+        DDGS = _ddgs()
+        if DDGS is None:
+            return None
+        for backend in ("auto", "duckduckgo", "bing", "brave", "yahoo", "google"):
+            for regione in ("it-it", "wt-wt"):
+                try:
+                    with DDGS() as d:
+                        if notizie:
+                            r = list(d.news(domanda, region=regione, max_results=n, backend=backend))
+                            ris = [{"titolo": x.get("title", ""), "testo": x.get("body", ""), "url": x.get("url", ""), "sito": x.get("source", "")} for x in r]
+                        else:
+                            r = list(d.text(domanda, region=regione, max_results=n, backend=backend))
+                            ris = [{"titolo": x.get("title", ""), "testo": x.get("body", ""), "url": x.get("href", ""),
+                                    "sito": urllib.parse.urlparse(x.get("href", "")).netloc.replace("www.", "")} for x in r]
+                    if ris:
+                        return ris
+                except Exception as e:
+                    print(f"(ricerca {backend}/{regione}: {str(e)[:70]})")
+                    if "backend" in str(e).lower() and "unsupported" in str(e).lower():
+                        break
+        if giro == 1 and not _agg["fatto"]:
+            _agg["fatto"] = True
+            try:
+                print("(ricerca: aggiorno ddgs...)")
+                subprocess.run([base.python_cli(), "-m", "pip", "install", "--quiet", "-U", "ddgs"], timeout=150, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                import importlib
+                importlib.invalidate_caches()
+                for m in [k for k in sys.modules if k.split(".")[0] in ("ddgs", "duckduckgo_search")]:
+                    sys.modules.pop(m, None)
+                continue
+            except Exception as e:
+                print("(aggiornamento ddgs:", e, ")")
+        break
+    return []
 
 
 def _json(url):
@@ -97,7 +125,10 @@ def _esegui_base(c):
             print("(wikipedia:", e, ")")
     risultati = [r for r in risultati if r.get("testo") or r.get("titolo")]
     if not risultati:
-        return "Non sono riuscito a cercare adesso. Controlla la connessione."
+        # nessuna fonte online: rispondo con quello che so, dicendolo chiaramente (e senza dare la colpa alla tua connessione)
+        r, _ = motore.chiedi([{"role": "system", "content": "Sei Jarvis. Rispondi in italiano in massimo tre frasi, senza elenchi o markdown. Comincia dicendo che online non hai trovato fonti in questo momento, poi rispondi con quello che sai solo se ne sei sicuro, altrimenti dillo. Adesso e' " + base.data_testo() + "."},
+                              {"role": "user", "content": domanda}])
+        return r or "Online non ho trovato nulla su questo e non ho una risposta sicura."
     eventi.emetti("fonti", elenco=[{"titolo": r["titolo"][:90], "url": r["url"], "sito": r["sito"]}
                                     for r in risultati if r["url"]][:5])
     materiale = "\n".join(f"[{i + 1}] {r['sito']}: {r['titolo']}. {r['testo'][:400]}" for i, r in enumerate(risultati[:6]))
@@ -497,7 +528,12 @@ def luoghi(cosa, raggio=3000, lat=None, lon=None):
 
 
 # ---------------- voce: comandi nuovi ----------------
+SAPERE_RX = r"^\s*(?:per favore\s+|dimmi\s+|sai\s+)?(?:chi (?:è|e'|era|fu)\s+(?!lui|lei|stato|stata|quello|quella|che|il mio|la mia)|(?:che )?cos'?(?:è|e')\s+|(?:che )?cosa (?:è|e'|significa)\s+|enciclopedia\s+|parlami di\s+|dimmi (?:tutto )?(?:su|di|sul|sulla)\s+|cosa sai (?:su|di|sul|sulla)\s+(?!me\b|di me))"
+
+
 def riconosce(c):
+    if re.search(SAPERE_RX, c) and not re.search(r"\b(mio|mia|miei|mie|me stesso|jarvis|musica|canzone|file|nota|lista)\b", c):
+        return True
     if re.search(r"^\s*(?:per favore\s+)?(?:approfondisci|fammi un approfondimento|verifica|controlla se (?:è|e') vero|(?:è|e') vero che)\b", c):
         return True
     if re.search(r"\b(farmaci\w+|bancomat|distributore|benzinaio|ristorante|pizzeria|supermercato|ospedale|parcheggio)\b.{0,25}\b(vicin\w+|qui|intorno|dove)\b|\b(dov'?è|dov'e|trovami|cerca)\b.{0,20}\b(farmaci\w+|bancomat|distributore|benzinaio)\b", c):

@@ -25,13 +25,25 @@ MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
 PREDEFINITE = {
     "modello": "llama3.2", "musica": "", "voce": "it-IT-IsabellaNeural", "account_email": [], "usa_outlook": False,
     "google_ical": [], "ai_chiavi": {}, "briefing_automatico": True, "briefing_notizie": True, "whatsapp": False,
-    "whatsapp_avvisi": False, "agenda_conflitti": True, "agenda_pranzo": True, "agenda_anticipo": 10,
+    "ascolto_sempre": False, "whatsapp_avvisi": False, "agenda_conflitti": True, "agenda_pranzo": True, "agenda_anticipo": 10,
     "agenda_inizio": 9, "agenda_fine": 18, "citta": "", "sentinel_avvisi": True, "mail_avvisi": "tutte",
     "mail_importanti": [], "proxy_url": "", "proxy_chiave": "",
 }
 
 # Due edizioni: "prime" (la tua, con Spotify) e "distribuzione" (installata dall'installer, musica su YouTube)
 EDIZIONE = "distribuzione" if (RADICE / "installato.flag").exists() else "prime"
+
+def python_cli():
+    """Il python.exe (con console) accanto a pythonw.exe: con pythonw pip non ha dove scrivere e si ferma con errore 2."""
+    import sys
+    e = sys.executable
+    if e.lower().endswith("pythonw.exe"):
+        c = e[:-len("pythonw.exe")] + "python.exe"
+        import os
+        if os.path.exists(c):
+            return c
+    return e
+
 
 NUOVO_UTENTE = not FILE_CONFIG.exists()
 if NUOVO_UTENTE:

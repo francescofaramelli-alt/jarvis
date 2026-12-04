@@ -420,11 +420,13 @@ R_OGG = r"(foto|fotografia|fotografie|immagine|immagini|screenshot|scatto|scatti
 R_AI = r"\b(crea|genera|disegna|fammi|fai|inventa|realizza|creami|generami)\w*\s+(un'?\s*|una\s+|l'\s*)?(immagine|illustrazione|disegno|foto|logo|dipinto)\s+(di|del|della|con|che|dello|dei)\b"
 R_MOD = (r"\b(ruota|ruotare|specchia|ritaglia|rimpicciolisci|ridimensiona|comprimi|alleggerisci|schiarisci|scurisci|converti|trasforma|rendi|rendila|rendimi)\b.*" + R_OGG +
          r"|" + R_OGG + r".*\b(bianco e nero|seppia|vintage|in pdf|per whatsapp|per email|per mail|pi[uù] (leggera|piccola|chiara|scura))\b")
+R_AI = r"(?:" + R_AI + r")|^\s*(?:disegna|disegnami|dipingi|dipingimi)\s+(?:un'?\s*|una\s+|uno\s+|il\s+|la\s+|lo\s+)?(?!la foto|la mia|questa|quella)"
+R_RIT = r"\b(ritocca|ritoccami|migliora|rimuovi|togli|elimina|cancella)\b.*\b(sfondo|foto|immagine)\b.*|\britocca\b"
 R_COL = r"\bcollage\b|\bpdf\b.*\b(foto|immagini)\b|\b(foto|immagini)\b.*\bin un (solo )?pdf\b"
 
 
 def riconosce(c):
-    return re.search(R_AI, c) is not None or re.search(R_MOD, c) is not None or re.search(R_COL, c) is not None
+    return re.search(R_AI, c) is not None or re.search(R_RIT, c) is not None or re.search(R_MOD, c) is not None or re.search(R_COL, c) is not None
 
 
 def _ultime(c):
@@ -441,6 +443,10 @@ def _ultime(c):
 
 def esegui(c):
     try:
+        if re.search(R_RIT, c) and not re.search(R_AI, c) and not re.search(R_MOD, c):
+            if re.search(r"sfondo", c):
+                return "Lo sfondo non so ancora toglierlo. Posso ruotare, ritagliare, ridimensionare, comprimere, schiarire, scurire o rendere la foto in bianco e nero."
+            return "Dimmi cosa vuoi fare alla foto: ruotarla, ritagliarla, ridimensionarla, schiarirla, scurirla o renderla in bianco e nero."
         if re.search(R_AI, c):
             m = re.search(R_AI + r"\s*(.+)$", c)
             d = c[re.search(R_AI, c).end():].strip() or ""

@@ -42,7 +42,7 @@ def analizza(testo, adesso=None):
         return m
 
     # ripetizioni
-    m = trova(r"\b(?:ogni|tutti i|tutte le)\s+(giorno|giorni|giornalmente|settimana|settimane|mese|mesi|mattina|mattine|sera|sere|"
+    m = trova(r"\b(?:ogni|tutti i|tutte le)\s+(giorno|giorni|giornalmente|settimana|settimane|mese|mesi|anno|anni|mattina|mattine|sera|sere|"
               + _G + r")\b")
     if m:
         p = m.group(1).lower()
@@ -53,6 +53,8 @@ def analizza(testo, adesso=None):
             st["ripeti"] = "settimana"
         elif p.startswith("mes"):
             st["ripeti"] = "mese"
+        elif p.startswith("ann"):
+            st["ripeti"] = "anno"
         else:
             st["ripeti"] = "giorno"
             if p.startswith("mattin"):
@@ -227,6 +229,11 @@ def prossima(dt, ripeti, adesso=None):
             dt += datetime.timedelta(days=1)
         elif ripeti == "settimana":
             dt += datetime.timedelta(weeks=1)
+        elif ripeti == "anno":
+            try:
+                dt = dt.replace(year=dt.year + 1)
+            except ValueError:  # 29 febbraio
+                dt = dt.replace(year=dt.year + 1, day=28)
         elif ripeti == "mese":
             mese = dt.month % 12 + 1
             anno = dt.year + (1 if dt.month == 12 else 0)

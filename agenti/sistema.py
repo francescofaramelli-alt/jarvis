@@ -253,8 +253,20 @@ def batteria():
         return None
 
 
+def _inizio_sessione():
+    """Da quando il PC e' davvero acceso: con l'avvio rapido di Windows boot_time non si azzera mai,
+    quindi guardo da quando e' partita la sessione (il piu' vecchio explorer.exe)."""
+    try:
+        t = [p.create_time() for p in psutil.process_iter(["name"]) if (p.info.get("name") or "").lower() == "explorer.exe"]
+        if t:
+            return max(min(t), psutil.boot_time())
+    except Exception:
+        pass
+    return psutil.boot_time()
+
+
 def acceso_da():
-    s = int(time.time() - psutil.boot_time())
+    s = int(time.time() - _inizio_sessione())
     g, r = divmod(s, 86400)
     o, r = divmod(r, 3600)
     return {"giorni": g, "ore": o, "minuti": r // 60}
@@ -405,26 +417,34 @@ def controlla_salute(parla):
     while True:
         try:
             if base.CONFIG.get("sentinel_avvisi", True) is not False:
-                for d in dischi():
+                def _on(k):
+                    return base.CONFIG.get("sentinel_" + k, True) is not False
+                for d in (dischi() if _on("disco") else []):
                     if d["perc"] >= 90 or d["libero"] < 10:
                         avvisa("disco" + d["nome"], f"Disco {d['nome']} quasi pieno", f"Attenzione, il disco {d['nome'].replace(':', '')} è quasi pieno: restano {str(d['libero']).replace('.', ',')} gigabyte liberi.", 43200)
-                conta["ram"] = conta["ram"] + 1 if psutil.virtual_memory().percent >= 90 else 0
+                conta["ram"] = conta["ram"] + 1 if _on("ram") and psutil.virtual_memory().percent >= 90 else 0
                 if conta["ram"] >= 4:
                     top = processi("memoria", 1)
                     nome = top[0]["nome"] if top else "un programma"
                     avvisa("ram", "Memoria quasi esaurita", f"La memoria del computer è quasi esaurita. Il programma che ne usa di più è {nome}. Posso chiuderlo se vuoi.", 1800)
-                conta["cpu"] = conta["cpu"] + 1 if psutil.cpu_percent(None) >= 90 else 0
+                conta["cpu"] = conta["cpu"] + 1 if _on("cpu") and psutil.cpu_percent(None) >= 90 else 0
                 if conta["cpu"] >= 6:
                     top = processi("cpu", 1)
                     nome = top[0]["nome"] if top else "un programma"
                     avvisa("cpu", "Computer sotto sforzo", f"Il processore è al massimo da qualche minuto. Il programma più pesante è {nome}.", 1800)
-                b = batteria()
+                b = batteria() if _on("bat") else None
                 if b and not b["carica"]:
                     if b["perc"] <= 10:
                         avvisa("bat10", "Batteria quasi scarica", f"Batteria al {b['perc']} percento. Collega subito il caricabatterie.", 600)
                     elif b["perc"] <= 20:
                         avvisa("bat20", "Batteria bassa", f"La batteria è al {b['perc']} percento. Ricordati di collegare il caricabatterie.", 1200)
-                if _internet():
+                if _on("riavvio"):
+                    giorni = (time.time() - _inizio_sessione()) / 86400
+                    if giorni >= 7:
+                        avvisa("riavvio", "Riavvio consigliato", f"Il computer è acceso da {int(giorni)} giorni. Un riavvio lo renderebbe più veloce, quando ti fa comodo.", 3 * 86400)
+                if not _on("rete"):
+                    rete_giu, conta["rete"] = False, 0
+                elif _internet():
                     if rete_giu:
                         eventi.emetti("avviso", titolo="Connessione tornata", testo="SENTINEL")
                         parla("La connessione a internet è tornata.")
@@ -453,16 +473,18 @@ def _attesa():
 
 
 def riconosce(c):
+    if re.search(r"che (ore|ora) (sono|è|e')\b.*\b(a|in|ad|nel|negli)\s+\w+", c):
+        return False  # l'ora in un'altra citta' la dice BABEL
     if _attesa() and re.fullmatch(SI_NO, c.strip(" .!")):
         return True
     return re.search(
         r"\b(apri|avvia|lancia|chiudi|termina)\b|che (ore|ora)\b|che giorno|data di oggi|"
-        r"\b(come sta|stato|prestazioni)\b.*" + PCWORD + r"|quanta (ram|memoria)|quanto spazio|spazio (libero|sul disco)|\bbatteria\b|da quanto.*acces[oa]|"
+        r"\b(come sta|stato|prestazioni)\b.*" + PCWORD + r"|quanta (ram|memoria)|quanto spazio|spazio (libero|sul disco)|\bbatteria\b|da quanto.*acces[oa]|(file|cartelle|cosa) .*(pesan\w+|occup\w+ (pi[uù] )?spazio)|"
         r"cosa (mi )?rallenta|programmi che (consumano|rallentano)|"
         r"\b(alza|abbassa|aumenta|diminuisci|metti|imposta)\b.*\bvolume\b.*" + PCWORD + r"|volume (del|dal) (pc|computer)|"
         r"\b(muta|silenzia|togli l'audio|riattiva l'audio)\b.*" + PCWORD + r"|luminosit|\bblocca\b.*(" + PCWORD + r"|schermo)|"
         r"screenshot|schermata|cattura (lo )?schermo|"
-        r"\b(spegni|riavvia|sospendi)\b.*" + PCWORD + r"|annulla (lo )?spegnimento", c) is not None
+        r"\b(spegni|riavvia|sospendi)\b.*" + PCWORD + r"|\b(stand-?by|ibernazione|sospensione)\b.*" + PCWORD + r"|" + PCWORD + r".*\b(stand-?by|ibernazione|sospensione)\b|annulla (lo )?spegnimento", c) is not None
 
 
 def esegui(c):
@@ -475,7 +497,7 @@ def esegui(c):
     if re.search(r"annulla (lo )?spegnimento", c):
         annulla_spegnimento()
         return "Ho annullato lo spegnimento."
-    if re.search(r"\b(spegni|riavvia|sospendi)\b", c) and re.search(PCWORD, c):
+    if re.search(r"\b(spegni|riavvia|sospendi|stand-?by|ibernazione|sospensione)\b", c) and re.search(PCWORD, c):
         return _cmd_alimentazione(c)
     if re.search(r"screenshot|schermata|cattura (lo )?schermo", c):
         try:
@@ -492,7 +514,7 @@ def esegui(c):
         return _cmd_volume(c)
     if re.search(r"cosa (mi )?rallenta|programmi che (consumano|rallentano)", c):
         return _cmd_pesanti()
-    if re.search(r"quanta (ram|memoria)|quanto spazio|spazio (libero|sul disco)|\bbatteria\b|da quanto.*acces[oa]|\b(come sta|stato|prestazioni)\b", c):
+    if re.search(r"quanta (ram|memoria)|quanto spazio|spazio (libero|sul disco)|\bbatteria\b|da quanto.*acces[oa]|\b(come sta|stato|prestazioni)\b|(file|cartelle|cosa) .*(pesan\w+|occup\w+ (pi[uù] )?spazio)", c):
         return _cmd_stato(c)
     if re.search(r"\b(chiudi|termina)\b", c):
         return _cmd_chiudi(c)

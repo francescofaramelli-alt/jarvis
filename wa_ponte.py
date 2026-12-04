@@ -22,6 +22,7 @@ _f = {"attivo": False, "parla": None, "thread": None, "avvisato_errore": False}
 _stato = {"stato": "spento", "n": 0, "chats": []}
 STORIA = base.DATI / "whatsapp_storia.json"
 _bl = threading.Lock()
+_cont = {"scartate": 0}
 
 
 _NO_MSG = re.compile(r"^(download (completed|complete)|scaricamento completato|download completato)|saved to [A-Za-z]:\\", re.I)
@@ -87,7 +88,7 @@ def _registra(nuovi):
 
 
 def stato():
-    return dict(_stato)
+    return dict(_stato, scartate=_cont["scartate"])
 
 
 def _pubblica():
@@ -140,6 +141,7 @@ def _leggi():
         finally:
             con.close()
         risultato = []
+        scartate = 0
         for i, payload, arrivo in righe:
             try:
                 ts = int((int(arrivo) - 116444736000000000) / 10_000_000) if arrivo else int(time.time())
@@ -154,6 +156,9 @@ def _leggi():
                 t = t[1:]
             if _e_messaggio(" ".join(t[1:])):
                 risultato.append((i, t[0], " ".join(t[1:])[:300], ts))
+            else:
+                scartate += 1
+        _cont["scartate"] = scartate
         return risultato
     finally:
         shutil.rmtree(cartella, ignore_errors=True)
@@ -218,7 +223,17 @@ def _ciclo():
                 except Exception:
                     pass
             mittenti = list(dict.fromkeys(r[1] for r in nuovi))
-            if len(mittenti) == 1:
+            try:
+                from agenti import conosco
+                caro = next((conosco.vip(r[1]) + (r[1],) for r in nuovi if conosco.vip(r[1])), None)
+                urg = next((r for r in nuovi if re.search(conosco.URGENTE, r[2] or "", re.I)), None)
+            except Exception:
+                caro, urg = None, None
+            if caro:
+                _annuncia(f"Messaggio WhatsApp da {caro[2]}, {caro[1]}.")
+            elif urg:
+                _annuncia(f"Messaggio WhatsApp urgente da {urg[1]}.")
+            elif len(mittenti) == 1:
                 _annuncia(f"Nuovo messaggio WhatsApp da {mittenti[0]}.")
             else:
                 _annuncia(f"Nuovi messaggi WhatsApp da {mittenti[0]} e da altri {len(mittenti) - 1}.")

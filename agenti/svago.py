@@ -17,7 +17,7 @@ SCADENZA = 600  # secondi senza risposte: il gioco finisce da solo
 _g = {"tipo": None, "t": 0}
 _recenti = {"barzelletta": [], "curiosita": []}
 
-R_STORIE = r"barzelletta|favola|storiella|racconto per bambini|curiosit[aà]|lo sapevi|fammi ridere"
+R_STORIE = r"barzelletta|\b(raccontami|dimmi|leggimi)\s+(una\s+)?(storia|fiaba)|favola|storiella|racconto per bambini|curiosit[aà]|lo sapevi|fammi ridere"
 R_FILM = (r"\b(film|serie tv|serie|telefilm)\b.{0,30}(consigli|guard|trama|dove|stasera|vedere)|consigli\w* (un |una )?(film|serie)|"
           r"dove (posso )?(guard|vedere)\w* |trama di|cosa (c.?[eè]|danno|fanno) (in tv|alla tv|in televisione)|programmi? (tv|di stasera)")
 R_GIOCO = r"\b(giochiamo|gioco|giocare|quiz|indovinello|indovinelli|20 domande|venti domande|impiccato)\b"
@@ -77,16 +77,16 @@ def _chiudi(avviso=True):
 
 # ------------------------------------------------------------------ storie
 def _storia(c):
-    if "favola" in c or "racconto" in c or "storiella" in c:
+    if "favola" in c or "racconto" in c or "storiella" in c or re.search(r"\b(storia|fiaba)\b", c):
         m = re.search(r"(?:su|di|con|sul|sulla|sui)\s+(.+)$", c)
         tema = m.group(1).strip() if m else "un animale coraggioso"
         r = _ai("Racconta in italiano una favola breve (circa 220 parole) per bambini, con inizio, un problema e un lieto fine "
-                "con una piccola morale. Stile caldo, adatto a essere letto ad alta voce.", "Tema: " + tema, 600)
+                "con una piccola morale. Stile caldo, adatto a essere letto ad alta voce: paragrafi scorrevoli, senza titoli, trattini, elenchi o grassetto; i dialoghi con 'dice' e 'risponde'.", "Tema: " + tema, 600)
         return r or "Adesso non riesco a inventare una favola."
     if re.search(r"curiosit|lo sapevi", c):
         tipo, ist = "curiosita", "Dimmi UNA curiosita' sorprendente e vera, in 2-3 frasi, in italiano. Non inventare."
     else:
-        tipo, ist = "barzelletta", "Racconta UNA barzelletta breve in italiano, pulita e adatta a tutti, con una battuta finale chiara."
+        tipo, ist = "barzelletta", "Racconta UNA barzelletta breve in italiano, pulita e adatta a tutti, con una battuta finale chiara. Raccontala come si fa a voce: un unico paragrafo scorrevole, senza trattini, elenchi, grassetto, titoli o righe di dialogo; i dialoghi con 'dice' e 'risponde'; frasi corte e naturali; finisci con la battuta, senza commentarla."
     m = re.search(r"(?:su|sui|sulle|sulla|sullo|di)\s+([a-z' ]{3,30})$", c)
     arg = " Argomento: " + m.group(1) if m and tipo == "curiosita" else (" Tema: " + m.group(1) if m else "")
     ev = _recenti[tipo]

@@ -298,3 +298,215 @@ def elimina(entryid, store):
         return True
     finally:
         pythoncom.CoUninitialize()
+
+
+def account_elenco():
+    """Gli account di posta configurati in Outlook: [(nome, indirizzo)]."""
+    if pythoncom is None:
+        return []
+    pythoncom.CoInitialize()
+    try:
+        app = win32com.client.Dispatch("Outlook.Application")
+        out = []
+        for a in app.Session.Accounts:
+            try:
+                out.append((a.DisplayName, a.SmtpAddress))
+            except Exception:
+                continue
+        return out
+    except Exception:
+        return []
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def nuova(a, oggetto, testo, cc="", indirizzo_mittente="", invia=False):
+    """Crea un nuovo messaggio. invia=False: lo apre in Outlook da rivedere; invia=True: lo spedisce."""
+    if pythoncom is None:
+        raise RuntimeError("manca pywin32")
+    import html
+    pythoncom.CoInitialize()
+    try:
+        app = win32com.client.Dispatch("Outlook.Application")
+        m = app.CreateItem(0)
+        m.To = a
+        if cc:
+            m.CC = cc
+        m.Subject = oggetto
+        m.HTMLBody = "<p>" + html.escape(testo).replace("\n", "<br>") + "</p>" + (m.HTMLBody or "")
+        if indirizzo_mittente:
+            for acc in app.Session.Accounts:
+                try:
+                    if acc.SmtpAddress.lower() == indirizzo_mittente.lower():
+                        m.SendUsingAccount = acc
+                        break
+                except Exception:
+                    continue
+        if invia:
+            m.Send()
+            return True
+        m.Save()
+        eid = m.EntryID
+        m.Display()
+        return eid
+    finally:
+        pythoncom.CoUninitialize()
+
+
+_firme = {}
+
+
+def _scegli_mittente(app, m, indirizzo):
+    if indirizzo:
+        for acc in app.Session.Accounts:
+            try:
+                if acc.SmtpAddress.lower() == indirizzo.lower():
+                    m.SendUsingAccount = acc
+                    return
+            except Exception:
+                continue
+
+
+def nuova_vuota(a, oggetto="", cc="", indirizzo_mittente=""):
+    """Apre una bozza vuota (con la firma predefinita) in Outlook: il testo arriva poi con aggiorna_testo."""
+    if pythoncom is None:
+        raise RuntimeError("manca pywin32")
+    pythoncom.CoInitialize()
+    try:
+        app = win32com.client.Dispatch("Outlook.Application")
+        m = app.CreateItem(0)
+        m.To = a
+        if cc:
+            m.CC = cc
+        m.Subject = oggetto or ""
+        _scegli_mittente(app, m, indirizzo_mittente)
+        m.Save()
+        eid = m.EntryID
+        _firme[eid] = m.HTMLBody or ""
+        m.Display()
+        return eid
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def imposta(entryid, a, oggetto="", cc="", indirizzo_mittente=""):
+    """Aggiorna destinatario, oggetto e account mittente di una bozza gia' aperta."""
+    pythoncom.CoInitialize()
+    try:
+        app = win32com.client.Dispatch("Outlook.Application")
+        m = app.Session.GetItemFromID(entryid)
+        m.To = a
+        if cc:
+            m.CC = cc
+        if oggetto:
+            m.Subject = oggetto
+        _scegli_mittente(app, m, indirizzo_mittente)
+        m.Save()
+        return True
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def aggiorna_testo(entryid, testo, oggetto=None):
+    """Riscrive il corpo della bozza aperta (testo + firma) e, se dato, l'oggetto."""
+    import html
+    pythoncom.CoInitialize()
+    try:
+        app = win32com.client.Dispatch("Outlook.Application")
+        m = app.Session.GetItemFromID(entryid)
+        par = "".join("<p>" + html.escape(r) + "</p>" if r.strip() else "<p>&nbsp;</p>" for r in testo.split("\n")) if testo.strip() else ""
+        orig = _firme.get(entryid, "")
+        if re.search(r"<body[^>]*>", orig, re.I):
+            nuovo = re.sub(r"(<body[^>]*>)", lambda mm: mm.group(1) + par, orig, count=1, flags=re.I)
+        else:
+            nuovo = par + orig
+        m.HTMLBody = nuovo
+        if oggetto is not None:
+            m.Subject = oggetto
+        m.Save()
+        return True
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def invia_bozza(entryid):
+    """Spedisce una bozza creata con nuova() (anche se l'hai modificata nella finestra di Outlook)."""
+    if pythoncom is None:
+        raise RuntimeError("manca pywin32")
+    pythoncom.CoInitialize()
+    try:
+        ns = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
+        ns.GetItemFromID(entryid).Send()
+        return True
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def contatti(testo, limite=5):
+    """Cerca nella rubrica di Outlook: [(nome, indirizzo)]."""
+    if pythoncom is None:
+        return []
+    pythoncom.CoInitialize()
+    try:
+        ns = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
+        out = []
+        t = (testo or "").lower()
+        for store in ns.Stores:
+            try:
+                cart = store.GetDefaultFolder(10)
+            except Exception:
+                continue
+            for c in cart.Items:
+                try:
+                    nome = (c.FullName or "")
+                    if t and t in nome.lower() and c.Email1Address:
+                        ind = c.Email1Address
+                        if "@" not in ind and getattr(c, "Email1AddressType", "") == "EX":
+                            ind = ""
+                        if ind:
+                            out.append((nome, ind))
+                except Exception:
+                    continue
+                if len(out) >= limite:
+                    return out
+        return out
+    except Exception:
+        return []
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def inviate(limite=15):
+    """Ultime email inviate (Posta inviata di ogni casella di Outlook)."""
+    if pythoncom is None:
+        raise RuntimeError("manca pywin32")
+    pythoncom.CoInitialize()
+    try:
+        ns = win32com.client.Dispatch("Outlook.Application").GetNamespace("MAPI")
+        out = []
+        for store in ns.Stores:
+            try:
+                cart = store.GetDefaultFolder(5)
+                nome_casella = store.DisplayName
+                items = cart.Items
+                items.Sort("[SentOn]", True)
+                item, n = items.GetFirst(), 0
+                while item is not None and n < limite:
+                    if getattr(item, "Class", 0) == 43:
+                        n += 1
+                        try:
+                            ts = item.SentOn.timestamp()
+                        except Exception:
+                            ts = 0.0
+                        try:
+                            acc = item.SendUsingAccount.SmtpAddress
+                        except Exception:
+                            acc = ""
+                        out.append({"a": _pulisci(item.To) or "(nessun destinatario)", "oggetto": _pulisci(item.Subject) or "(senza oggetto)",
+                                    "ts": ts, "account": acc or nome_casella, "id": "o|%s|%s" % (item.EntryID, cart.StoreID)})
+                    item = items.GetNext()
+            except Exception as e:
+                print("(Outlook inviate:", e, ")")
+        return out
+    finally:
+        pythoncom.CoUninitialize()

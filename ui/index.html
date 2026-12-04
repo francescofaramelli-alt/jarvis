@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jarvis</title>
 <style>
-:root{--bg:#02070d;--cy:#5fe3ff;--cy2:#2fb4dd;--tx:#d4f0ff;--mu:#8fc3d9;--or:#ffb347;--li:#12425e;--ok:#4ade80;--ko:#ff6b6b}
+:root{--bg:#02070d;--cy:#5fe3ff;--cy2:#2fb4dd;--tx:#d4f0ff;--mu:#8fc3d9;--or:#ffb347;--orr:255,179,71;--av:#ffb347;--avr:255,179,71;--li:#12425e;--ok:#4ade80;--ko:#ff6b6b}
 *{box-sizing:border-box;scrollbar-width:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);overflow:hidden;
@@ -29,6 +29,21 @@ h2 small + .ctl{margin-left:10px}
 h2 .ctl button{height:22px;min-width:22px;padding:0;font-size:10px;letter-spacing:0;border-color:#1a5f80;background-color:#06223a;color:var(--mu)}
 h2 .ctl button:hover{color:var(--tx);border-color:var(--cy)}
 h2[draggable=true]{cursor:grab}
+
+/* pannelli olografici (4b) */
+body.olo #agenti,body.olo #timeline,body.olo #lettore,body.olo #registro{overflow:hidden;border-color:rgba(95,227,255,.4);
+  background:linear-gradient(180deg,rgba(95,227,255,.09),rgba(95,227,255,.015)),repeating-linear-gradient(0deg,rgba(95,227,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(10,50,80,.45),rgba(3,14,25,.82));
+  box-shadow:0 0 22px rgba(95,227,255,.16),inset 0 0 30px rgba(95,227,255,.08),0 4px 22px rgba(0,0,0,.45);transition:transform .5s ease,box-shadow .5s}
+body.olo #agenti::after,body.olo #timeline::after,body.olo #lettore::after,body.olo #registro::after{content:"";position:absolute;left:0;right:0;height:38px;top:-38px;pointer-events:none;z-index:3;
+  background:linear-gradient(180deg,transparent,rgba(95,227,255,.2),transparent);animation:scanp 5.5s linear infinite}
+@keyframes scanp{0%{top:-38px}80%,100%{top:100%}}
+@media (min-width:1100px){
+ body.olo #agenti{transform:perspective(1000px) rotateY(3.5deg);transform-origin:left center}
+ body.olo #timeline,body.olo #lettore,body.olo #registro{transform:perspective(1000px) rotateY(-3.5deg);transform-origin:right center}
+ body.olo #agenti:hover,body.olo #timeline:hover,body.olo #lettore:hover,body.olo #registro:hover{transform:none}
+}
+body.leggero.olo #agenti::after,body.leggero.olo #timeline::after,body.leggero.olo #lettore::after,body.leggero.olo #registro::after{display:none}
+body.leggero.olo #agenti,body.leggero.olo #timeline,body.leggero.olo #lettore,body.leggero.olo #registro{transform:none!important}
 .pannello.chiuso{flex:none!important}
 .pannello.chiuso>:not(h2){display:none!important}
 .pannello.sopra{box-shadow:0 -3px 0 var(--or),inset 0 0 28px rgba(47,180,221,.08)}
@@ -36,10 +51,20 @@ h2[draggable=true]{cursor:grab}
 #app.focus main{grid-template-columns:minmax(0,1fr)}
 #app.focus #agenti,#app.focus #destra{display:none}
 /* testata */
-header{display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(260px,1.3fr);gap:12px;align-items:center;padding:8px 18px;min-height:58px}
+header{display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(260px,1.3fr);gap:12px;align-items:center;padding:8px 18px;min-height:58px;position:relative;z-index:30}
 .marchio{display:flex;flex-direction:column;line-height:1.1}
 .marchio b{font-size:21px;letter-spacing:8px;color:var(--cy);font-weight:700;text-shadow:0 0 16px rgba(95,227,255,.65)}
 .marchio small{font-size:10px;letter-spacing:4px;color:var(--or);margin-top:3px}
+.marchio{position:relative;cursor:pointer;user-select:none}
+.marchio:focus-visible{outline:1px solid var(--or);outline-offset:4px}
+.marchio b::after{content:" \25BE";font-size:11px;letter-spacing:0;color:var(--or);text-shadow:none;transition:transform .2s;display:inline-block}
+.marchio.aperto b::after{transform:rotate(180deg)}
+.tendina{position:absolute;left:0;top:calc(100% + 10px);min-width:210px;z-index:60;background:rgba(4,16,27,.96);border:1px solid var(--cy);box-shadow:0 0 24px rgba(95,227,255,.28);padding:5px 0;display:none;cursor:default}
+.marchio.aperto .tendina{display:block;animation:entra .18s ease-out}
+.tendina button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;background:transparent;border:0;border-left:2px solid transparent;color:var(--tx);font:inherit;font-size:12px;letter-spacing:2px;padding:9px 14px;cursor:pointer;text-align:left}
+.tendina button small{font-size:9px;letter-spacing:1px;color:var(--mu)}
+.tendina button:hover,.tendina button:focus-visible{background:rgba(95,227,255,.13);border-left-color:var(--or);outline:0}
+.tendina hr{border:0;border-top:1px solid var(--li);margin:4px 0}
 .data{text-align:center}
 #data{font-size:11.5px;letter-spacing:2.5px;color:var(--mu)}
 #ora{font-size:24px;letter-spacing:3px;color:var(--cy);text-shadow:0 0 14px rgba(95,227,255,.55);font-variant-numeric:tabular-nums;line-height:1.15}
@@ -61,11 +86,11 @@ button::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%
 button:hover:not(:disabled){--bl:15px;color:#fff;border-color:rgba(95,227,255,.7);background-color:rgba(20,100,145,.55);
   box-shadow:0 0 14px rgba(95,227,255,.32),inset 0 0 14px rgba(95,227,255,.14)}
 button:hover:not(:disabled)::after{left:135%;transition:left .55s ease}
-button:active:not(:disabled){transform:translateY(1px);background-color:rgba(255,179,71,.2);--br:var(--or);border-color:var(--or)}
+button:active:not(:disabled){transform:translateY(1px);background-color:rgba(var(--orr),.2);--br:var(--or);border-color:var(--or)}
 button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 button:disabled{opacity:.38;cursor:not-allowed}
 button.spento{--br:#4a6573;border-color:#2c4452;color:var(--mu);background-color:rgba(8,24,36,.7)}
-button.sel{--br:var(--or);border-color:rgba(255,179,71,.65);color:#fff;box-shadow:inset 0 0 12px rgba(255,179,71,.18)}
+button.sel{--br:var(--or);border-color:rgba(var(--orr),.65);color:#fff;box-shadow:inset 0 0 12px rgba(var(--orr),.18)}
 button.ko{--br:var(--ko);border-color:rgba(255,107,107,.5);color:#ffb3bd}
 button.ko:hover:not(:disabled){border-color:var(--ko);box-shadow:0 0 14px rgba(255,107,107,.35),inset 0 0 14px rgba(255,107,107,.15);background-color:rgba(120,25,35,.45)}
 button.ko.attesa,button.attesa{background-color:rgba(140,25,40,.7);color:#fff;border-color:var(--ko);--br:#fff}
@@ -83,7 +108,7 @@ aside,#centro{min-height:0;min-width:0}
 #agenti li .testo{display:flex;flex-direction:column;min-width:0}
 #agenti li b{font-size:12.5px;letter-spacing:1.6px;font-weight:600;line-height:1.2}
 #agenti li small{font-size:10.5px;color:var(--mu);line-height:1.15}
-#agenti li.attivo{border-color:var(--or);background:#241407;box-shadow:0 0 14px rgba(255,179,71,.25)}
+#agenti li.attivo{border-color:var(--or);background:#241407;box-shadow:0 0 14px rgba(var(--orr),.25)}
 #agenti li.attivo .punto{background:var(--or)}
 #motori{display:flex;flex-direction:column;gap:4px;margin-top:2px}
 #motori .m{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #0f3a52;border-radius:3px;font-size:11.5px;letter-spacing:1.5px;background:#05182a}
@@ -102,7 +127,7 @@ aside,#centro{min-height:0;min-width:0}
 #centro{display:flex;flex-direction:column;gap:8px}
 #scena{flex:1;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center}
 #scena svg.atomo{flex:1;min-height:0;width:100%;position:relative;z-index:1}
-#raggio{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,179,71,.8))}
+#raggio{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 5px rgba(var(--orr),.8))}
 .fondo{position:absolute;inset:0;overflow:hidden;border-radius:4px;pointer-events:none;z-index:0}
 .fondo .hud{position:absolute;inset:0;width:100%;height:100%}
 .hud .r1{transform-origin:500px 310px;animation:giro 90s linear infinite}
@@ -124,17 +149,47 @@ aside,#centro{min-height:0;min-width:0}
 #scena::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(95,227,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 40%,rgba(95,227,255,.05) 50%,transparent 60%) 0 -100%/100% 200% no-repeat;animation:scan 7s linear infinite}
 @keyframes scan{to{background-position:0 0,0 200%}}
 #scena h2{position:absolute;left:14px;top:12px;right:14px;z-index:1}
+.cuore{transition:filter .6s}
+.onda-av{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--av);box-shadow:0 0 18px rgba(var(--avr),.7),inset 0 0 14px rgba(var(--avr),.45);pointer-events:none;z-index:2;opacity:0;animation:ondaav 2.4s ease-out forwards}
+@keyframes ondaav{0%{transform:scale(1);opacity:.95}100%{transform:scale(var(--k,16));opacity:0}}
+body.allerta .cuore{animation:lampeggia .5s ease-in-out 5;filter:brightness(1.6) saturate(1.5) drop-shadow(0 0 16px var(--av))}
+@keyframes lampeggia{50%{filter:brightness(2.2) saturate(1.8) drop-shadow(0 0 30px #ffd37a)}}
+.allerta-et{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;z-index:3;padding:6px 16px;border:1px solid var(--av);background:rgba(44,26,6,.88);color:#ffd9a0;letter-spacing:3px;font-size:11px;pointer-events:none;animation:entra .35s ease-out}
+body.leggero .onda-av{display:none}
+body[data-st="ascolto"] .cuore{filter:hue-rotate(155deg)}
+body[data-st="parla"] .cuore{filter:hue-rotate(105deg) brightness(1.05)}
+body[data-st="spento"] .cuore{filter:grayscale(1) brightness(.65)}
+.rl-zona{border:2px dashed #1a6f94;border-radius:6px;padding:22px 14px;text-align:center;cursor:pointer;background:rgba(5,24,42,.55);transition:.2s;margin:8px 0}
+.rl-zona:hover,.rl-zona:focus-visible,.rl-zona.su{border-color:#5fe3ff;background:rgba(14,60,90,.55);box-shadow:0 0 16px rgba(95,227,255,.3) inset;outline:none}
+.rl-piu{font:300 44px/1 Consolas,monospace;color:#5fe3ff;display:block}
+.rl-zona b{display:block;letter-spacing:2px;margin-top:4px}
+.rl-zona small{color:var(--mu,#7fa6ba)}
+.rl-voce{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #14485f;border-radius:3px;margin:4px 0;background:#061a2b;font-size:13px}
+.rl-voce span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-voce em{font-style:normal;color:var(--mu,#7fa6ba);font-size:11px}
+.rl-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.rl-chips button{border-radius:14px;font-size:12px;padding:4px 10px;text-transform:none;letter-spacing:.3px}
+.rl-ta{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #1a5f80;border-radius:3px;background:#05182a;color:var(--tx);font:inherit;font-size:14px;resize:vertical;margin:6px 0}
+#sugg{position:absolute;inset:0;z-index:3;pointer-events:none}
+#sugg .sg{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;width:148px;pointer-events:auto}
+#sugg .sg.s{left:16px}#sugg .sg.d{right:16px}
+#sugg button{font:600 12px Consolas,monospace;letter-spacing:1px;color:#bfeaff;background:rgba(6,24,38,.82);border:1px solid #14597a;border-radius:16px;padding:7px 10px;cursor:pointer;text-transform:none;transition:.2s;text-align:center;line-height:1.25}
+#sugg button:hover,#sugg button:focus-visible{border-color:#5fe3ff;color:#fff;box-shadow:0 0 10px rgba(95,227,255,.4)}
+@media (max-width:820px){#sugg{inset:auto 0 32px 0;display:flex;gap:6px;overflow-x:auto;padding:0 8px;pointer-events:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}#sugg::-webkit-scrollbar{display:none}#sugg .sg,#sugg .sg.s,#sugg .sg.d{position:static;transform:none;flex-direction:row;width:auto;gap:6px;left:auto;right:auto}#sugg button{white-space:nowrap;font-size:11px;padding:6px 12px;flex:none;background:rgba(6,24,38,.9)}}
+#traccia{position:absolute;left:0;right:0;bottom:32px;text-align:center;font:12px Consolas,monospace;letter-spacing:1.5px;color:var(--or);opacity:0;transition:opacity .4s;z-index:3;pointer-events:none;text-shadow:0 0 6px #020a12,0 0 3px #020a12}
+#traccia.on{opacity:1}
+#stato{z-index:3;text-shadow:0 0 6px #020a12,0 0 3px #020a12}
 #stato{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;letter-spacing:6px;color:var(--mu)}
 #schede{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 #schede .scheda:last-child:nth-child(6n+5){grid-column:span 2}
 .scheda{--col:#5fe3ff;position:relative;border:1px solid #14597a;border-radius:4px;background:linear-gradient(180deg,rgba(9,46,74,.8),rgba(3,14,26,.92));overflow:hidden;transition:.25s;cursor:pointer;min-width:0}
 .scheda::after{content:"";position:absolute;left:0;top:0;width:11px;height:11px;border-top:2px solid var(--col);border-left:2px solid var(--col)}
 .scheda:hover{border-color:var(--cy);transform:translateY(-1px)}
-.scheda.attivo{--col:#ffb347;border-color:var(--or);box-shadow:0 0 18px rgba(255,179,71,.35);animation:bordo 1.6s ease-in-out infinite}
-@keyframes bordo{50%{box-shadow:0 0 28px rgba(255,179,71,.6)}}
+.scheda.attivo{--col:var(--or);border-color:var(--or);box-shadow:0 0 18px rgba(var(--orr),.35);animation:bordo 1.6s ease-in-out infinite}
+@keyframes bordo{50%{box-shadow:0 0 28px rgba(var(--orr),.6)}}
 .scheda .arte{display:block;width:100%;height:clamp(40px,6.6vh,70px);border-bottom:1px solid #0e3349;
   background:repeating-linear-gradient(0deg,rgba(95,227,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 60%,rgba(47,180,221,.24),transparent 70%)}
-.scheda.attivo .arte{background:repeating-linear-gradient(0deg,rgba(255,179,71,.06) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 60%,rgba(255,179,71,.28),transparent 70%)}
+.scheda.attivo .arte{background:repeating-linear-gradient(0deg,rgba(var(--orr),.06) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 60%,rgba(var(--orr),.28),transparent 70%)}
 .scheda .info{padding:6px 9px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .scheda .rig{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .scheda b{font-size:12px;letter-spacing:.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -161,7 +216,7 @@ aside,#centro{min-height:0;min-width:0}
 .cella:hover{background:#0a2c46}
 .cella.fuori{opacity:.35}
 .cella.oggi{border-color:var(--cy);box-shadow:inset 0 0 12px rgba(95,227,255,.25)}
-.cella.scelto{border-color:var(--or);background:#241407;box-shadow:0 0 12px rgba(255,179,71,.3)}
+.cella.scelto{border-color:var(--or);background:#241407;box-shadow:0 0 12px rgba(var(--orr),.3)}
 .cella .pt{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .cella .pt i{width:8px;height:8px;border-radius:50%;display:block}
 .cella .pt em{font-style:normal;font-size:11px;color:var(--mu)}
@@ -186,7 +241,7 @@ aside,#centro{min-height:0;min-width:0}
 .imp .t{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .imp .f{font-size:9.5px;letter-spacing:1px;padding:2px 5px;border:1px solid;border-radius:2px;color:var(--mu)}
 .imp .f.Outlook{color:#6cb6ff}.imp .f.Google{color:#ff9d8a}.imp .f.Jarvis{color:var(--or)}
-.imp.prossimo{border-left-color:var(--or);background:#241407;box-shadow:0 0 12px rgba(255,179,71,.2)}
+.imp.prossimo{border-left-color:var(--or);background:#241407;box-shadow:0 0 12px rgba(var(--orr),.2)}
 .imp.prossimo .h{color:var(--or)}
 .vuoto{color:var(--mu);font-size:13px;padding:6px 2px}
 #fonti{font-size:10px;color:var(--mu);letter-spacing:1.5px;border-top:1px solid #0e3349;padding-top:6px}
@@ -226,8 +281,43 @@ button.ingr:hover svg{transform:rotate(90deg)}
 #imp[hidden]{display:none}
 #imp .testa{display:flex;align-items:center;gap:10px}
 #imp .titolo{flex:1;font-size:20px;letter-spacing:5px;color:var(--cy);font-weight:600}
-#imp .corpo4{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-content:start;padding-right:6px}
-#imp .scheda-l{align-self:start}
+#imp .corpo4{flex:1;overflow-y:auto;display:flex;gap:14px;align-items:flex-start;padding-right:6px}
+#imp .colm{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+#imp .scheda-l{width:100%;box-sizing:border-box}
+#imp .scheda-l[hidden]{display:none}
+.vb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 10px}
+.vb svg{width:38px;height:38px;stroke:var(--cy);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.vb b{font-size:14px;color:var(--tx);font-weight:600;letter-spacing:.5px}
+.vb small{color:var(--mu);font-size:12px;line-height:1.45;max-width:340px}
+.vb button{margin-top:4px;height:32px;font-size:11.5px;letter-spacing:1.5px;padding:0 14px}
+body.leggero *,body.leggero *::before,body.leggero *::after{animation:none!important;transition:none!important}
+body.leggero .pannello,body.leggero .fin{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.leggero .nuc{filter:none!important}
+body.leggero .fondo i,body.leggero #scena::after{display:none!important}
+.inv{padding:4px 2px}.inv-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;font-size:12px;color:var(--mu)}
+.inv-agg{padding:4px 10px;font-size:11px}.inv-r{padding:9px 10px;margin-bottom:6px;border:1px solid #14597a;border-radius:6px;background:rgba(5,25,40,.55)}
+.inv-o{font-weight:600;font-size:14px;margin-bottom:2px}.inv-d{font-size:12.5px;opacity:.9;word-break:break-word}.inv-m{font-size:11.5px;color:var(--mu);margin-top:2px}
+.fin>:not(.testa):not(.piede){zoom:var(--z,1)}
+.sc-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--li)}
+.sc-r .t{flex:1;min-width:0}.sc-r b{color:var(--or);letter-spacing:2px;font-size:12px}.sc-r small{display:block;color:var(--mu);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-r button{height:30px;min-width:0;padding:0 10px;font-size:10px;letter-spacing:1px}
+.sw{width:34px;height:18px;border:1px solid var(--li);border-radius:9px;position:relative;background:#06141f;flex:none;cursor:pointer}.sw:focus-visible{outline:1px solid var(--or);outline-offset:2px}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--mu);transition:all .2s}.sw.on{border-color:var(--ok)}.sw.on::after{left:18px;background:var(--ok)}
+#sc-passi{width:100%;min-height:74px;background:#06141f;border:1px solid var(--li);color:var(--tx);font:inherit;font-size:13px;padding:8px;resize:vertical}
+#mappa .corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#mappa svg{flex:1;min-height:0;width:100%;background:rgba(2,10,18,.55);border:1px solid var(--li);touch-action:none}
+#mappa .nodo circle{fill:#07182a!important;fill-opacity:1!important}#mappa .nodo{cursor:grab}#mappa .nodo:active{cursor:grabbing}
+#mappa .nodo text{font:700 13px var(--f-m,monospace);fill:#fff!important;fill-opacity:1!important;opacity:1!important;stroke-opacity:1;letter-spacing:1.5px;pointer-events:none;paint-order:stroke;stroke:#02070d;stroke-width:4px;stroke-linejoin:round}
+#mappa .legame{stroke:var(--li);stroke-width:1.3;transition:stroke .2s}
+#mappa .nodo.lampo circle{animation:lampeggia .5s ease-in-out 6}
+#map-info{min-height:3.4em;font-size:13px;color:var(--tx);line-height:1.5}
+#map-info b{color:var(--or);letter-spacing:2px}
+#guasto{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,7,13,.92)}
+#guasto[hidden]{display:none}
+#guasto .sc{max-width:460px;width:100%;border:1px solid var(--or);background:#07182a;box-shadow:0 0 40px rgba(255,179,71,.2);padding:22px;display:flex;flex-direction:column;gap:12px}
+#guasto h2{margin:0;font-size:15px;letter-spacing:3px;color:var(--or);font-weight:600}
+#guasto p{margin:0;color:var(--tx);font-size:14px;line-height:1.5}
+#guasto code{display:block;color:var(--mu);font-size:11px;word-break:break-word;max-height:4.5em;overflow:hidden}
+#guasto .az{display:flex;gap:8px;flex-wrap:wrap}
 .campo{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
 .campo label{font-size:10.5px;letter-spacing:2px;color:var(--mu)}
 .campo input[type=text],.campo input[type=password],.campo select{padding:8px 10px;border:1px solid #1a5f80;border-radius:3px;background:#05182a;color:var(--tx);font:inherit;font-size:14px;min-width:0}
@@ -240,7 +330,7 @@ button.ingr:hover svg{transform:rotate(90deg)}
 #imp .piede{display:flex;gap:10px;align-items:center}
 #imp-msg{flex:1;font-size:13px;color:var(--ok)}
 /* finestre */
-.fin{--col:#5fe3ff;position:fixed;z-index:40;display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-width:360px;min-height:240px;container-type:inline-size;
+.fin{--col:#5fe3ff;position:fixed;z-index:40;display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-width:min(360px,calc(100vw - 16px));min-height:min(240px,calc(100vh - 16px));container-type:inline-size;
   background:linear-gradient(180deg,rgba(6,28,46,.975),rgba(2,9,16,.99));box-shadow:0 16px 56px rgba(0,0,0,.7),0 0 0 1px rgba(95,227,255,.1)}
 .fin[hidden]{display:none}
 .fin.max{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 16px)!important}
@@ -307,7 +397,7 @@ button.ingr:hover svg{transform:rotate(90deg)}
 .en-lb .lbx{position:absolute;top:16px;right:18px}.en-lb .lbp,.en-lb .lbn{position:absolute;top:50%;height:54px;width:54px;font-size:22px;padding:0;transform:translateY(-50%)}.en-lb .lbp{left:18px}.en-lb .lbn{right:18px}
 .en-gf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding:2px}
 .en-fo{position:relative;aspect-ratio:1;background:#0a2c46 center/cover;border:2px solid #0f3a52;border-radius:6px;cursor:pointer}
-.en-fo:hover{border-color:var(--cy)}.en-fo.sel{border-color:var(--or);box-shadow:0 0 12px rgba(255,179,71,.4)}
+.en-fo:hover{border-color:var(--cy)}.en-fo.sel{border-color:var(--or);box-shadow:0 0 12px rgba(var(--orr),.4)}
 .en-fo span{position:absolute;top:4px;right:4px;min-width:22px;height:22px;border-radius:11px;background:var(--or);color:#02070d;font-weight:700;font-size:12px;display:grid;place-items:center}
 .en-pf{display:flex;flex-direction:column;gap:10px;margin-top:6px}.en-pf[hidden]{display:none}
 .en-ed{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
@@ -500,8 +590,8 @@ button.pk-ck{position:absolute;left:4px;top:4px;height:30px;min-width:30px;paddi
 .cr-ant{display:flex;gap:10px;align-items:center;font-size:14px}
 .cr-ant select{padding:6px 10px;border:1px solid #1a5f80;border-radius:3px;background:#05182a;color:var(--tx);font:inherit;font-size:14px}
 #avvisi{position:fixed;right:14px;top:80px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.avviso{pointer-events:auto;cursor:pointer;min-width:260px;max-width:380px;padding:10px 14px;background:linear-gradient(180deg,rgba(44,26,6,.97),rgba(20,11,2,.98));border:1px solid var(--or);border-left:4px solid var(--or);box-shadow:0 0 26px rgba(255,179,71,.4);animation:entra .35s ease-out}
-.avviso b{display:block;font-size:14.5px;letter-spacing:1px;margin-top:2px}.avviso small{color:var(--or);letter-spacing:2px;font-size:10.5px}
+.avviso{pointer-events:auto;cursor:pointer;min-width:260px;max-width:380px;padding:10px 14px;background:linear-gradient(180deg,rgba(44,26,6,.97),rgba(20,11,2,.98));border:1px solid var(--av);border-left:4px solid var(--av);box-shadow:0 0 26px rgba(var(--avr),.4);animation:entra .35s ease-out}
+.avviso b{display:block;font-size:14.5px;letter-spacing:1px;margin-top:2px}.avviso small{color:var(--av);letter-spacing:2px;font-size:10.5px}
 @keyframes entra{from{transform:translateX(34px);opacity:0}}
 /* note e liste */
 #cod{
@@ -542,7 +632,7 @@ button.pk-ck{position:absolute;left:4px;top:4px;height:30px;min-width:30px;paddi
 #barra .az{display:flex;gap:8px;align-items:center}
 /* atomo */
 use[data-ag]{--col:#5fe3ff;--px:#8fefff;--halo:0;--tn:#e6f8ff}
-use[data-ag].attivo{--col:#ffb347;--px:#ffd27a;--halo:.6;--tn:#fff4e6}
+use[data-ag].attivo{--col:var(--or);--px:#ffd27a;--halo:.6;--tn:#fff4e6}
 .alone{fill:none;stroke:var(--col);stroke-width:2;opacity:var(--halo)}
 .corpo{fill:#04121c;fill-opacity:.35;stroke:var(--col);stroke-width:1.5}
 .pix{fill:var(--px)}
@@ -566,13 +656,13 @@ use[data-ag].attivo{--col:#ffb347;--px:#ffd27a;--halo:.6;--tn:#fff4e6}
 button{background-image:linear-gradient(180deg,rgba(70,180,225,.17),rgba(6,28,46,.12));border:1px solid rgba(95,227,255,.26);border-radius:8px;letter-spacing:1.8px;font-weight:500;
   box-shadow:inset 0 1px 0 rgba(170,240,255,.10);transition:border-color .15s,box-shadow .15s,background-color .15s,color .15s,transform .08s}
 button:hover:not(:disabled){background-image:linear-gradient(180deg,rgba(90,200,240,.26),rgba(10,50,80,.16));border-color:rgba(95,227,255,.75);box-shadow:0 0 0 1px rgba(95,227,255,.18),0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(200,245,255,.16)}
-button:active:not(:disabled){background-image:none;background-color:rgba(255,179,71,.2);border-color:var(--or);transform:translateY(1px)}
-button.sel{background-image:linear-gradient(180deg,rgba(255,179,71,.22),rgba(255,179,71,.08));border-color:rgba(255,179,71,.75);color:#fff;box-shadow:inset 0 0 12px rgba(255,179,71,.15)}
+button:active:not(:disabled){background-image:none;background-color:rgba(var(--orr),.2);border-color:var(--or);transform:translateY(1px)}
+button.sel{background-image:linear-gradient(180deg,rgba(var(--orr),.22),rgba(var(--orr),.08));border-color:rgba(var(--orr),.75);color:#fff;box-shadow:inset 0 0 12px rgba(var(--orr),.15)}
 button.ko{background-image:linear-gradient(180deg,rgba(255,107,107,.14),rgba(120,25,35,.12));border-color:rgba(255,107,107,.5)}
 button.ko:hover:not(:disabled){background-image:linear-gradient(180deg,rgba(255,107,107,.28),rgba(120,25,35,.2));border-color:var(--ko)}
 button.ko.attesa,button.attesa{background-image:none;background-color:rgba(160,30,45,.85)}
 button.spento{background-image:none}
-.fg-tab button.sel,.hm-top button.sel,.fg-f button.sel,.fg-s .sn-bt button.sel{background-image:linear-gradient(180deg,rgba(255,179,71,.22),rgba(255,179,71,.08));border-color:rgba(255,179,71,.75);box-shadow:inset 0 0 10px rgba(255,179,71,.14)}
+.fg-tab button.sel,.hm-top button.sel,.fg-f button.sel,.fg-s .sn-bt button.sel{background-image:linear-gradient(180deg,rgba(var(--orr),.22),rgba(var(--orr),.08));border-color:rgba(var(--orr),.75);box-shadow:inset 0 0 10px rgba(var(--orr),.14)}
 /* ---- riquadri ---- */
 .fg-tab[hidden],.fg-aiuto[hidden],.cr-s[hidden],.hm-top[hidden],.hm-sel[hidden],.hm-corpo[hidden],.hm-err[hidden]{display:none!important}
 .tl-home{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:6px 0}
@@ -580,9 +670,9 @@ button.spento{background-image:none}
 button.tl{height:auto;min-height:150px;padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;text-transform:none;letter-spacing:0;border-radius:12px;
   background-image:radial-gradient(ellipse at 50% 0%,rgba(95,227,255,.16),transparent 70%),linear-gradient(180deg,rgba(10,50,80,.6),rgba(4,18,30,.7));border:1px solid rgba(95,227,255,.22);white-space:normal}
 button.tl::after{display:none}
-button.tl:hover:not(:disabled){border-color:var(--or);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,179,71,.18);background-image:radial-gradient(ellipse at 50% 0%,rgba(255,179,71,.2),transparent 70%),linear-gradient(180deg,rgba(12,56,90,.7),rgba(4,18,30,.75))}
+button.tl:hover:not(:disabled){border-color:var(--or);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(var(--orr),.18);background-image:radial-gradient(ellipse at 50% 0%,rgba(var(--orr),.2),transparent 70%),linear-gradient(180deg,rgba(12,56,90,.7),rgba(4,18,30,.75))}
 button.tl .tl-ic{width:52px;height:52px;fill:none;stroke:var(--cy);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(95,227,255,.45));transition:stroke .15s}
-button.tl:hover .tl-ic{stroke:var(--or);filter:drop-shadow(0 0 7px rgba(255,179,71,.55))}
+button.tl:hover .tl-ic{stroke:var(--or);filter:drop-shadow(0 0 7px rgba(var(--orr),.55))}
 button.tl b{font-size:14.5px;font-weight:600;letter-spacing:3px;color:#e6f8ff}
 button.tl small{font-size:12px;line-height:1.35;color:var(--mu);letter-spacing:0;font-weight:400}
 .tl-back{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:3;padding-bottom:8px;background:linear-gradient(#071c2d 80%,transparent)}
@@ -624,17 +714,47 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   #mnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #mnav button.on{color:var(--cy)}
 }
-.wa-lista{display:flex;flex-direction:column;gap:6px}.wa-ch{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;width:100%}.wa-av{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--cy,#5fe3ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#5fe3ff;background:rgba(95,227,255,.08)}.wa-mid{flex:1;min-width:0;display:flex;flex-direction:column}.wa-mid b{font-size:15px}.wa-mid span{color:#9fc4d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-dx{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.wa-dx small{color:#7fb6c9}.wa-n{font-style:normal;background:#2fd47a;color:#02140a;border-radius:10px;min-width:20px;padding:1px 6px;text-align:center;font-size:12px;font-weight:700}.wa-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}.wa-top small{color:#7fb6c9}.wa-msgs{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:6px 2px}.wa-gg{align-self:center;font-size:12px;color:#7fb6c9;background:rgba(95,227,255,.08);border-radius:10px;padding:2px 10px;margin:6px 0;text-transform:capitalize}.wa-b{align-self:flex-start;max-width:82%;background:rgba(47,212,122,.12);border:1px solid rgba(47,212,122,.35);border-radius:4px 12px 12px 12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px;word-break:break-word}.wa-au{color:#ffb347;font-size:12px}.wa-b small{align-self:flex-end;color:#7fb6c9;font-size:11px}[hidden].wa-lista,[hidden].wa-conv{display:none!important}.ir{padding:10px 12px}.ir>*{display:block;margin:2px 0}.ir>small{color:#7fb6c9;letter-spacing:.08em}.ir>span{color:#cfe9f2}
+.wa-lista{display:flex;flex-direction:column;gap:6px}.wa-ch{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;width:100%}.wa-av{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--cy,#5fe3ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#5fe3ff;background:rgba(95,227,255,.08)}.wa-mid{flex:1;min-width:0;display:flex;flex-direction:column}.wa-mid b{font-size:15px}.wa-mid span{color:#9fc4d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-dx{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.wa-dx small{color:#7fb6c9}.wa-n{font-style:normal;background:#2fd47a;color:#02140a;border-radius:10px;min-width:20px;padding:1px 6px;text-align:center;font-size:12px;font-weight:700}.wa-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}.wa-top small{color:#7fb6c9}.wa-msgs{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:6px 2px}.wa-gg{align-self:center;font-size:12px;color:#7fb6c9;background:rgba(95,227,255,.08);border-radius:10px;padding:2px 10px;margin:6px 0;text-transform:capitalize}.wa-b{align-self:flex-start;max-width:82%;background:rgba(47,212,122,.12);border:1px solid rgba(47,212,122,.35);border-radius:4px 12px 12px 12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px;word-break:break-word}.wa-au{color:var(--or);font-size:12px}.wa-b small{align-self:flex-end;color:#7fb6c9;font-size:11px}[hidden].wa-lista,[hidden].wa-conv{display:none!important}.ir{padding:10px 12px}.ir>*{display:block;margin:2px 0}.ir>small{color:#7fb6c9;letter-spacing:.08em}.ir>span{color:#cfe9f2}
+
+/* temi colore (4e): il filtro ruota il blu, i toni "ambra" sono compensati dai token */
+html[data-tema]{filter:var(--tf)}
+html[data-tema="chiaro"] img,html[data-tema="chiaro"] video{filter:invert(1) hue-rotate(180deg)}
+
+/* palette comandi */
+#pal{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;background:rgba(2,7,13,.62);backdrop-filter:blur(3px)}
+#pal[hidden]{display:none}
+.pal-box{width:min(620px,94vw);background:linear-gradient(180deg,#0a2a44,#04111e);border:1px solid var(--cy);box-shadow:0 0 40px rgba(95,227,255,.28),0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;max-height:70vh;animation:entra .2s ease-out}
+#pal-in{background:transparent;border:0;border-bottom:1px solid var(--li);color:var(--tx);font:16px "Segoe UI",system-ui,sans-serif;padding:16px 18px;outline:none;letter-spacing:.3px;width:100%}
+#pal-lst{list-style:none;margin:0;padding:4px 0;overflow-y:auto;flex:1;min-height:0}
+#pal-lst li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 18px;cursor:pointer;font-size:14.5px}
+#pal-lst li small{color:var(--mu);font-size:10px;letter-spacing:2px;white-space:nowrap}
+#pal-lst li.sel{background:rgba(95,227,255,.14);box-shadow:inset 3px 0 0 var(--or)}
+#pal-lst li.pal-g{cursor:default;font-size:10px;letter-spacing:3px;color:var(--or);padding:10px 18px 3px}
+#pal-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 18px;border-top:1px solid var(--li);font-size:10.5px;color:var(--mu);letter-spacing:.5px}
+#pal-foot kbd{font:inherit;border:1px solid var(--li);padding:0 5px;margin-right:4px;background:#0b2234;color:var(--tx)}
+#pal-foot .pal-r{margin-left:auto;color:var(--cy);letter-spacing:2px}
+@media (max-width:820px){#pal{padding-top:4vh}#pal-foot{display:none}}
+body.leggero #pal{backdrop-filter:none}
 </style>
 </head>
-<body>
+<body data-st="ascolto">
+<div id="pal" hidden role="dialog" aria-label="Palette comandi">
+  <div class="pal-box">
+    <input id="pal-in" type="text" role="combobox" aria-expanded="true" aria-controls="pal-lst" placeholder="Scrivi un comando, un agente, un'impostazione..." autocomplete="off" spellcheck="false">
+    <ul id="pal-lst" role="listbox" aria-label="Comandi"></ul>
+    <div id="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> scegli</span><span><kbd>Invio</kbd> esegui</span><span><kbd>Tab</kbd> completa</span><span><kbd>Esc</kbd> chiudi</span><span class="pal-r">Ctrl+K</span></div>
+  </div>
+</div>
 <div id="app">
 <header class="pannello">
-  <div class="marchio"><b>JARVIS</b><small>COMMAND CENTER</small></div>
+  <div class="marchio" id="marchio" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Azioni rapide"><b>JARVIS</b><small>COMMAND CENTER</small><div class="tendina" id="tendina" role="menu"></div></div>
   <div class="data"><div id="data">--</div><div id="ora">--:--:--</div></div>
   <div class="ricerca">
     <input id="testo" type="text" aria-label="Cerca o scrivi un comando per Jarvis" placeholder="Cerca o scrivi un comando..." autocomplete="off">
     <button id="invia" aria-label="Invia">INVIA</button>
+    <button id="bar-b" class="ingr" aria-label="Barra rapida (Win+Alt+J)" title="Barra rapida (Win+Alt+J)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></button>
+    <button id="map-b" class="ingr" aria-label="Mappa di persone e progetti" title="Mappa di persone e progetti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 10.5 6.5 6.5M14 10.5l3.5-3M10 13.5l-3 4M14 13.5l3.5 3"/></svg></button>
+    <button id="pal-b" class="ingr" aria-label="Palette comandi (Ctrl+K)" title="Palette comandi (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3h6a3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg></button>
     <button id="imp-ap" class="ingr" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 </header>
@@ -691,7 +811,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
 <h2>NUCLEO <small id="motore-badge">MOTORE AI: --</small></h2>
 <svg class="atomo" viewBox="260 30 760 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Atomo di Jarvis: sei agenti in orbita attorno al cuore centrale">
 <defs>
-<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff2cf"/><stop offset="30%" stop-color="#ffb347"/><stop offset="70%" stop-color="#ff7a1a" stop-opacity=".25"/><stop offset="100%" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff2cf"/><stop offset="30%" stop-color="var(--or)"/><stop offset="70%" stop-color="#ff7a1a" stop-opacity=".25"/><stop offset="100%" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
 <g id="px">
 <rect x="-18" y="-12" width="4" height="4"><animateTransform attributeName="transform" type="translate" values="0 0;7 -5;-6 6;4 8;0 0" dur="1.1s" repeatCount="indefinite"/></rect>
 <rect x="-6" y="-20" width="4" height="4"><animateTransform attributeName="transform" type="translate" values="0 0;-8 4;6 7;-3 -6;0 0" dur="1.7s" repeatCount="indefinite"/></rect>
@@ -754,15 +874,16 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
 <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;0.45" keyTimes="0;0.5" dur="48s" begin="-22.2s" repeatCount="indefinite"/><animateMotion dur="48s" begin="-22.2s" repeatCount="indefinite" path="M950,400 A310,155 0 1 1 330,400 A310,155 0 1 1 950,400"/><use href="#ag-atlas" data-ag="atlas" transform="rotate(-150)"/></g>
 <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;0.45" keyTimes="0;0.5" dur="48s" begin="-38.2s" repeatCount="indefinite"/><animateMotion dur="48s" begin="-38.2s" repeatCount="indefinite" path="M950,400 A310,155 0 1 1 330,400 A310,155 0 1 1 950,400"/><use href="#ag-iris" data-ag="iris" transform="rotate(-150)"/></g>
 </g>
-<circle class="anello" cx="640" cy="400" r="46" fill="none" stroke="#ffb347" stroke-width="2.5" opacity="0"><animate attributeName="r" values="46;300" dur="2s" begin="indefinite"/><animate attributeName="opacity" values=".95;0" dur="2s" begin="indefinite"/></circle>
-<circle class="anello" cx="640" cy="400" r="46" fill="none" stroke="#ffb347" stroke-width="2.5" opacity="0"><animate attributeName="r" values="46;300" dur="2s" begin="indefinite"/><animate attributeName="opacity" values=".95;0" dur="2s" begin="indefinite"/></circle>
-<circle cx="640" cy="400" r="46" fill="none" stroke="#ffb347" stroke-width="2" opacity="0"><animate attributeName="r" values="46;260" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="3.6s" repeatCount="indefinite"/></circle>
+<g class="cuore"><circle class="anello" cx="640" cy="400" r="46" fill="none" stroke="var(--or)" stroke-width="2.5" opacity="0"><animate attributeName="r" values="46;300" dur="2s" begin="indefinite"/><animate attributeName="opacity" values=".95;0" dur="2s" begin="indefinite"/></circle>
+<circle class="anello" cx="640" cy="400" r="46" fill="none" stroke="var(--or)" stroke-width="2.5" opacity="0"><animate attributeName="r" values="46;300" dur="2s" begin="indefinite"/><animate attributeName="opacity" values=".95;0" dur="2s" begin="indefinite"/></circle>
+</g><circle class="cuore" cx="640" cy="400" r="46" fill="none" stroke="var(--or)" stroke-width="2" opacity="0"><animate attributeName="r" values="46;260" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="3.6s" repeatCount="indefinite"/></circle>
 <g fill="none" stroke="#1a5f80" opacity=".45"><circle cx="640" cy="400" r="120" stroke-dasharray="3 7"/><circle cx="640" cy="400" r="200" stroke-dasharray="1 9"/>
 <line x1="640" y1="40" x2="640" y2="140"/><line x1="640" y1="660" x2="640" y2="760"/><line x1="280" y1="400" x2="380" y2="400"/><line x1="900" y1="400" x2="1000" y2="400"/></g>
 <g class="c3"><circle cx="640" cy="400" r="64" fill="none" stroke="#5fe3ff" stroke-width="2" stroke-dasharray="30 12 4 12" opacity=".7"/></g>
-<circle cx="640" cy="400" r="86" fill="url(#glow)"><animate attributeName="r" values="78;94;78" dur="2.4s" repeatCount="indefinite"/></circle>
+<g class="cuore"><circle cx="640" cy="400" r="86" fill="url(#glow)"><animate attributeName="r" values="78;94;78" dur="2.4s" repeatCount="indefinite"/></circle>
 <use href="#nubeN"/>
 <circle cx="640" cy="400" r="12" fill="#fff6e0"/>
+</g>
 <g transform="rotate(-30 640 400)">
 <path d="M950,400 A310,155 0 0 1 330,400" fill="none" stroke="#5fe3ff" stroke-width="2" opacity=".85"/>
 <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.5" dur="30s" begin="-3.9s" repeatCount="indefinite"/><animateMotion dur="30s" begin="-3.9s" repeatCount="indefinite" path="M950,400 A310,155 0 1 1 330,400 A310,155 0 1 1 950,400"/><use href="#ag-chronos" data-ag="chronos" transform="rotate(30)"/></g>
@@ -788,7 +909,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
 <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.5" dur="48s" begin="-38.2s" repeatCount="indefinite"/><animateMotion dur="48s" begin="-38.2s" repeatCount="indefinite" path="M950,400 A310,155 0 1 1 330,400 A310,155 0 1 1 950,400"/><use href="#ag-iris" data-ag="iris" transform="rotate(-150)"/></g>
 </g>
 </svg>
-<div id="stato" aria-live="polite">IN ASCOLTO</div>
+<div id="sugg" role="group" aria-label="Suggerimenti"></div><div id="traccia" aria-hidden="true"></div><div id="stato" aria-live="polite">IN ASCOLTO</div>
 </div>
 <div id="schede">
 <article class="scheda" data-ag="chronos" data-es="cosa ho in agenda domani"><svg class="arte" viewBox="0 0 200 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle class="l" cx="50" cy="32" r="24"/><circle class="l" cx="50" cy="32" r="29" stroke-dasharray="2 5" opacity=".6"/>
@@ -895,13 +1016,29 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   <div class="legenda"><span><i class="fonte-Outlook"></i>OUTLOOK</span><span><i class="fonte-Google"></i>GOOGLE</span><span><i class="fonte-Jarvis"></i>JARVIS</span><span id="cal-nota">DA 30 GIORNI FA A 90 AVANTI</span></div>
 </div>
 <div id="avvisi" aria-live="polite"></div>
+<div id="mappa" class="pannello fin" hidden role="dialog" aria-label="Mappa di persone e progetti">
+  <div class="testa">
+    <div class="titolo">MAPPA &middot; PERSONE E PROGETTI</div>
+    <button id="map-chiudi" aria-label="Chiudi la mappa">CHIUDI</button>
+  </div>
+  <div class="corpo">
+    <svg id="map-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Grafo di persone e progetti"></svg>
+    <div id="map-info" aria-live="polite">Clicca un nodo per vedere cosa so. Trascinalo per spostarlo.</div>
+  </div>
+</div>
 <div id="imp" class="pannello fin" hidden role="dialog" aria-label="Impostazioni">
   <div class="testa"><div class="titolo">IMPOSTAZIONI</div><button id="imp-chiudi" aria-label="Chiudi le impostazioni">CHIUDI</button></div>
   <div class="corpo4">
     <div class="scheda-l pannello"><h3>Profilo</h3>
       <div class="campo"><label for="i-nome">COME TI CHIAMI</label><input id="i-nome" type="text" autocomplete="off"></div>
       <div class="campo"><label for="i-citta">CITTA' PER IL METEO</label><input id="i-citta" type="text" autocomplete="off" placeholder="vuoto = la rilevo dalla rete"></div>
+      <label class="spunta"><input id="i-asc" type="checkbox">Ascolto sempre attivo: non serve dire "Jarvis" ogni volta (meglio in una stanza silenziosa)</label>
       <div class="campo"><label for="i-voce">VOCE DI JARVIS</label><select id="i-voce"><option value="it-IT-IsabellaNeural">Isabella (donna)</option><option value="it-IT-ElsaNeural">Elsa (donna)</option><option value="it-IT-DiegoNeural">Diego (uomo)</option></select></div>
+      <div class="campo"><label for="i-ric">RICONOSCIMENTO DELLA TUA VOCE</label><select id="i-ric"><option value="auto">Automatico (offline, poi Google)</option><option value="offline">Solo offline (Vosk)</option><option value="google">Solo Google (serve internet)</option></select><div class="nota-i" id="i-ric-n"></div></div>
+      <div class="campo"><label for="i-vel">VELOCITA' DELLA VOCE</label><select id="i-vel"><option value="-15%">-15%</option><option value="-10%">-10%</option><option value="-8%">-8%</option><option value="-4%">-4%</option><option value="+0%">0%</option><option value="+4%">+4%</option><option value="+8%">+8%</option><option value="+12%">+12%</option></select></div>
+      <div class="campo"><label for="i-tono">TONO DELLA VOCE (piu' basso = piu' profondo)</label><select id="i-tono"><option value="-15Hz">-15 Hz</option><option value="-12Hz">-12 Hz</option><option value="-10Hz">-10 Hz</option><option value="-8Hz">-8 Hz</option><option value="-6Hz">-6 Hz</option><option value="-4Hz">-4 Hz</option><option value="-2Hz">-2 Hz</option><option value="+0Hz">0 Hz</option><option value="+3Hz">+3 Hz</option><option value="+6Hz">+6 Hz</option></select></div>
+      <div class="riga-b"><button id="i-voce-jarvis" type="button">MAGGIORDOMO</button><button id="i-voce-prof" type="button">PROFONDA</button><button id="i-voce-nat" type="button">NATURALE</button><button id="i-voce-prova" type="button">ASCOLTA</button></div>
+      <div class="nota-i">Scegli voce, velocita' e tono e premi ASCOLTA. Poi SALVA in fondo. I tre preset usano Diego: MAGGIORDOMO (calma), PROFONDA (piu' grave e lenta), NATURALE (piu' vivace).</div>
       <div class="campo"><label for="i-musica">MUSICA</label><select id="i-musica"><option value="spotify">Spotify (serve Premium)</option><option value="youtube">YouTube</option></select></div>
     </div>
     <div class="scheda-l pannello"><h3>Ponte personale (per il telefono)</h3>
@@ -916,7 +1053,9 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       <div class="campo"><label for="i-k-gemini">GEMINI</label><input id="i-k-gemini" type="password" autocomplete="off"></div>
       <div class="campo"><label for="i-k-openrouter">OPENROUTER</label><input id="i-k-openrouter" type="password" autocomplete="off"></div>
       <div class="campo"><label for="i-k-cohere">COHERE</label><input id="i-k-cohere" type="password" autocomplete="off"></div>
-      <div class="riga-b"><button data-url="https://aistudio.google.com/apikey">CREA CHIAVE GEMINI</button><button data-url="https://openrouter.ai/keys">CREA CHIAVE OPENROUTER</button><button data-url="https://dashboard.cohere.com/api-keys">CREA CHIAVE COHERE</button></div>
+      <div class="campo"><label for="i-k-groq">GROQ</label><input id="i-k-groq" type="password" autocomplete="off"></div>
+      <div class="campo"><label for="i-k-mistral">MISTRAL</label><input id="i-k-mistral" type="password" autocomplete="off"></div>
+      <div class="riga-b"><button data-url="https://aistudio.google.com/apikey">CREA CHIAVE GEMINI</button><button data-url="https://openrouter.ai/keys">CREA CHIAVE OPENROUTER</button><button data-url="https://dashboard.cohere.com/api-keys">CREA CHIAVE COHERE</button><button data-url="https://console.groq.com/keys">CREA CHIAVE GROQ</button><button data-url="https://console.mistral.ai/api-keys">CREA CHIAVE MISTRAL</button></div>
     </div>
     <div class="scheda-l pannello"><h3>Calendari e briefing</h3>
       <label class="spunta"><input id="i-outlook" type="checkbox">Usa Outlook (programma installato sul PC)</label>
@@ -930,9 +1069,19 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       <div class="campo" style="margin-top:6px"><label for="i-mimp">MITTENTI O PAROLE IMPORTANTI (separati da virgola)</label><input id="i-mimp" type="text" placeholder="es. Rossi, banca, tribunale"></div>
       <label class="spunta"><input id="i-bm" type="checkbox">Briefing automatico al primo avvio del mattino</label>
       <label class="spunta"><input id="i-bn" type="checkbox">Includi le notizie nel briefing</label>
+      <label class="spunta"><input id="i-rs" type="checkbox">Ricapitolo della giornata la sera (“cosa ho fatto oggi”)</label>
+      <div class="campo" style="margin-top:6px"><label for="i-ro">ORA DEL RICAPITOLO SERALE</label><select id="i-ro"><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></div>
     </div>
     <div class="scheda-l pannello"><h3>Computer (SENTINEL)</h3>
       <label class="spunta"><input id="i-sen" type="checkbox">Avvisami a voce se il disco e' quasi pieno, la memoria finisce, la batteria e' bassa o cade internet</label>
+      <div id="i-sen-det" style="margin:4px 0 8px 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:2px 12px">
+        <label class="spunta"><input id="i-sen-disco" type="checkbox">Disco pieno</label>
+        <label class="spunta"><input id="i-sen-ram" type="checkbox">Memoria</label>
+        <label class="spunta"><input id="i-sen-cpu" type="checkbox">Processore</label>
+        <label class="spunta"><input id="i-sen-bat" type="checkbox">Batteria</label>
+        <label class="spunta"><input id="i-sen-rete" type="checkbox">Internet</label>
+        <label class="spunta"><input id="i-sen-riavvio" type="checkbox">Riavvio consigliato</label>
+      </div>
     </div>
     <div class="scheda-l pannello"><h3>WhatsApp (IRIS)</h3>
       <div class="nota-i">Jarvis ti avvisa quando arriva un messaggio sull'app WhatsApp per computer. Legge soltanto le notifiche di Windows: non entra nel tuo account, non scrive e non risponde. Servono le notifiche attive sia in WhatsApp (Impostazioni, Notifiche) sia in Windows.</div>
@@ -962,9 +1111,41 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       </div>
       <div class="nota-i" id="tel-msg" aria-live="polite"></div>
     </div>
+    <div class="scheda-l pannello"><h3>Scorciatoie</h3>
+      <div class="nota-i">Dai un nome a una serie di comandi e Jarvis la fa tutta in una parola. Puoi anche dirlo a voce: "quando dico serata fai briefing della sera e metti della musica".</div>
+      <div id="sc-lista"></div>
+      <div class="campo"><label for="sc-nome">NOME (una o due parole)</label><input id="sc-nome" type="text" autocomplete="off" placeholder="es. serata"></div>
+      <div class="campo"><label for="sc-passi">COSA DEVE FARE (un comando per riga)</label><textarea id="sc-passi" placeholder="Briefing della sera&#10;Metti della musica rock"></textarea></div>
+      <div class="riga-b"><button id="sc-ok" type="button">AGGIUNGI SCORCIATOIA</button></div>
+      <div class="nota-i" id="sc-msg" aria-live="polite"></div>
+    </div>
+    <div class="scheda-l pannello"><h3>Aggiornamenti</h3>
+      <div class="nota-i" id="ag-stato" aria-live="polite">Controllo...</div>
+      <div class="riga-b"><button id="ag-ok" type="button">CERCA AGGIORNAMENTI</button><button id="ag-fix" type="button" hidden>AGGIORNA ORA</button></div>
+      <div class="nota-i">Sulle copie installate Jarvis si aggiorna da solo e ti avvisa. Prima di ogni aggiornamento salva una copia del programma; impostazioni, memoria e chiavi non vengono toccate.</div>
+    </div>
+    <div class="scheda-l pannello"><h3>Controllo di Jarvis</h3>
+      <div class="nota-i">Verifica che ci sia tutto (librerie, microfono, voce, riconoscimento offline, internet, spazio) e installa da solo quello che manca. Puoi anche dire: "controlla il sistema".</div>
+      <div id="dg-lista" aria-live="polite"></div>
+      <div class="riga-b"><button id="dg-ok" type="button">CONTROLLA</button><button id="dg-fix" type="button" hidden>RIPARA</button></div>
+    </div>
+    <div class="scheda-l pannello"><h3>Backup</h3>
+      <div class="nota-i">Jarvis salva ogni giorno una copia di impostazioni, memoria, note, routine e scorciatoie (le ultime 7). Chiavi e password non vengono copiate. Per tornare indietro dì: "ripristina il backup".</div>
+      <div class="nota-i" id="bk-stato" aria-live="polite">Controllo...</div>
+      <div class="riga-b"><button id="bk-ora" type="button">FAI UN BACKUP ORA</button></div>
+    </div>
     <div class="scheda-l pannello"><h3>Aspetto</h3>
       <div class="nota-i">Puoi spostare, ridurre o nascondere i pannelli a destra con i pulsanti nei loro titoli.</div>
+      <div class="campo"><label for="i-sfera">SFERA SEMPRE VISIBILE</label><select id="i-sfera"><option value="1">Sì (piccola sfera sopra le altre finestre)</option><option value="0">No</option></select></div>
+      <div class="campo"><label for="i-tema">TEMA COLORE</label><select id="i-tema"><option value="cielo">Cielo (predefinito)</option><option value="ambra">Ambra</option><option value="verde">Verde</option><option value="rosso">Rosso</option><option value="viola">Viola</option><option value="chiaro">Chiaro</option></select></div>
+      <div class="campo"><label for="i-olo">PANNELLI LATERALI</label><select id="i-olo"><option value="1">Olografici (vetro luminoso)</option><option value="0">Piatti</option></select></div>
+      <div class="campo"><label for="i-leggero">EFFETTI GRAFICI</label><select id="i-leggero"><option value="0">Completi</option><option value="1">Ridotti (PC lento)</option></select></div>
+      <div class="campo"><label for="i-zoom">DIMENSIONE DEL TESTO NELLE FINESTRE</label><select id="i-zoom"><option value="0.9">Piccolo</option><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Molto grande</option></select></div>
       <div class="riga-b"><button id="i-lay">RIPRISTINA I PANNELLI</button></div>
+      <div class="campo"><label for="i-lay-nome">LAYOUT SALVATI</label><input id="i-lay-nome" type="text" maxlength="24" placeholder="Nome (es. Lavoro, Serata)"></div>
+      <div class="riga-b"><button id="i-lay-salva">SALVA QUESTO LAYOUT</button></div>
+      <div class="campo"><select id="i-lay-lista"></select></div>
+      <div class="riga-b"><button id="i-lay-usa">USA</button><button id="i-lay-del">ELIMINA</button></div>
     </div>
   </div>
   <div class="piede"><div id="imp-msg" aria-live="polite"></div><button id="imp-annulla">ANNULLA</button><button id="imp-salva">SALVA</button></div>
@@ -986,9 +1167,47 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     <button id="reimposta" aria-label="Ripristina la disposizione dei pannelli" title="Ripristina la disposizione dei pannelli">LAYOUT</button>
     <button id="stop" aria-label="Interrompi la lettura">STOP</button>
     <button id="voce" aria-label="Attiva o disattiva la voce di Jarvis">VOCE: SI</button>
+    <button id="asc" aria-label="Accendi o spegni il microfono" title="Spento: Jarvis non ascolta nulla finche' non lo riaccendi">ASCOLTO: SI</button>
   </div>
 </footer>
 </div>
+<div id="guasto" hidden role="alertdialog" aria-modal="true" aria-labelledby="g-t">
+  <div class="sc">
+    <h2 id="g-t">QUALCOSA NON VA</h2>
+    <p id="g-m">L'interfaccia non si e' caricata bene. Di solito basta riprovare.</p>
+    <code id="g-d"></code>
+    <div class="az"><button id="g-r" type="button">RIPROVA</button><button id="g-l" type="button" hidden>APRI IL REGISTRO</button><button id="g-c" type="button">CHIUDI</button></div>
+  </div>
+</div>
+<script>
+/* rete di sicurezza: registra gli errori e, se l'interfaccia non parte, mostra una schermata chiara con RIPROVA */
+(function () {
+  var ultimo = "", n = 0, G = function (i) { return document.getElementById(i); };
+  function api() { return (window.pywebview && window.pywebview.api) ? window.pywebview.api : null; }
+  function registra(t) {
+    ultimo = String(t || "").slice(0, 300); if (n++ > 15) return;
+    try { var a = api(); if (a && a.registra_errore) a.registra_errore(ultimo); } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { registra((e.message || "errore") + (e.lineno ? " (riga " + e.lineno + ")" : "")); });
+  window.addEventListener("unhandledrejection", function (e) { registra("promessa rifiutata: " + (e.reason && e.reason.message || e.reason)); });
+  function mostra(msg) {
+    var g = G("guasto"); if (!g || !g.hidden) return;
+    if (msg) G("g-m").textContent = msg;
+    G("g-d").textContent = ultimo ? "Ultimo errore: " + ultimo : "";
+    var a = api(); G("g-l").hidden = !(a && a.apri_log);
+    g.hidden = false; G("g-r").focus();
+  }
+  window.jarvisGuasto = mostra;
+  document.addEventListener("DOMContentLoaded", function () {
+    G("g-r").addEventListener("click", function () { location.reload(); });
+    G("g-c").addEventListener("click", function () { G("guasto").hidden = true; });
+    G("g-l").addEventListener("click", function () { var a = api(); if (a && a.apri_log) a.apri_log(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !G("guasto").hidden) G("guasto").hidden = true; });
+  });
+  setTimeout(function () { if (!window.__jarvis_ok) mostra("L'interfaccia non si e' caricata bene. Di solito basta riprovare."); }, 9000);
+  window.addEventListener("offline", function () { try { if (window.toast) window.toast("Connessione persa", "Jarvis riprova da solo appena torna la rete."); } catch (e) {} });
+})();
+</script>
 <script>
 (function () {
   var AGDATI = {"chronos": {"nome": "CHRONOS", "desc": "Gestisce agenda e promemoria: legge Outlook, Google Calendar e gli impegni di Jarvis e ti avvisa prima che scadano.", "abil": [["Vedere l'agenda", "cosa ho in agenda domani"], ["Creare un promemoria", "ricordami di chiamare Mario domani alle 10"], ["Vedere i prossimi impegni", "quali sono i miei prossimi impegni"]]}, "hermes": {"nome": "HERMES", "desc": "Legge la posta (Gmail e Outlook), la cerca, la riassume e prepara bozze di risposta. Non invia e non cancella mai nulla: la bozza si apre nel tuo programma di posta e la invii tu.", "abil": [["Leggere le ultime email", "leggi le ultime email"], ["Contare le non lette", "quante email non lette ho"], ["Cercare per mittente", "email di Mario"], ["Cercare con allegati o per data", "email con allegato di ieri"], ["Riassumere un messaggio", "leggi la mail di Mario"], ["Preparare una risposta", "rispondi a Mario dicendo che confermo"], ["Aprire la bozza", "apri la bozza"], ["Vedere o eliminare lo spam", "elimina lo spam"], ["Continuare l'elenco", "altre email"]]}, "forge": {"nome": "FORGE", "desc": "Crea, cerca, apre e riassume i tuoi file, riordina Download e Desktop e sposta nel cestino quello che scegli tu (sempre con conferma e recuperabile).", "abil": [["Scrivere un documento completo", "crea un documento con la ricetta della carbonara"], ["Creare una tabella Excel", "crea un excel chiamato spese con le spese mensili"], ["Trovare un file", "trova la fattura di ottobre"], ["Ultimi file scaricati", "ultimi file scaricati"], ["Aprire il primo risultato", "apri il primo"], ["Riassumere un file", "riassumi l'ultimo pdf scaricato"], ["Aprire una cartella", "apri la cartella download"], ["Riordinare i Download", "organizza i download"], ["Annullare il riordino", "annulla il riordino"]]}, "sentinel": {"nome": "SENTINEL", "desc": "Controlla lo stato del computer e ti avvisa se qualcosa non va (disco pieno, memoria, batteria, internet). Apre qualsiasi programma installato, chiude quelli che rallentano (con conferma) e regola volume, luminosità, schermo e spegnimento.", "abil": [["Aprire un programma", "apri photoshop"], ["Come sta il computer", "come sta il pc"], ["Cosa rallenta il PC", "cosa mi rallenta"], ["Spazio sul disco", "quanto spazio ho sul disco"], ["Batteria", "quanta batteria ho"], ["Chiudere un programma", "chiudi chrome"], ["Volume del computer", "volume del computer al 40"], ["Luminosità", "luminosità al 70"], ["Bloccare lo schermo", "blocca il computer"], ["Fare uno screenshot", "fai uno screenshot"], ["Spegnere (con conferma)", "spegni il computer"]]}, "oracle": {"nome": "ORACLE", "desc": "Ricerca sul web con risposta riassunta e fonti che si aprono dentro Jarvis, domande di seguito, approfondimento con relazione, verifica di notizie, enciclopedia, immagini e video, luoghi vicino a te e cronologia salvabile in CODEX.", "abil": [["Cercare", "cerca la ricetta della carbonara"], ["Approfondire", "approfondisci l'energia nucleare"], ["Verificare", "è vero che il caffè fa male al cuore"], ["Verificare una notizia", "verifica che la luna è di formaggio"], ["Luoghi vicini", "dov'è la farmacia più vicina"], ["Bancomat", "trovami un bancomat qui vicino"], ["Distributore", "dov'è il distributore più vicino"]]}, "ent": {"nome": "ENTERTAINMENT", "desc": "Intrattenimento: musica con Spotify dentro Jarvis (serve Premium), video di YouTube, foto (ritocchi, ridimensiona, collage, immagini con AI), giochi e quiz, barzellette e favole, consigli su film e serie. Sulle foto lavora sempre su copie: gli originali non si toccano.", "abil": [["Mettere un artista", "metti Lucio Battisti"], ["Musica per umore", "metti musica per concentrarmi"], ["Ordine casuale", "attiva l'ordine casuale"], ["Salvare il brano", "mi piace questa canzone"], ["Aggiungere a una playlist", "aggiungi questa canzone alla playlist cena"], ["Trovare una canzone", "quella canzone che fa is this the real life"], ["Info sul brano", "info su questa canzone"], ["Cercare un video", "cerca su youtube tutorial carbonara"], ["Aprire un risultato", "apri il primo"], ["Ruotare una foto", "ruota l'ultima foto"], ["Bianco e nero", "rendi l'ultima foto in bianco e nero"], ["Foto per WhatsApp", "rimpicciolisci l'ultima foto per whatsapp"], ["Convertire in PDF", "converti l'ultima foto in pdf"], ["Collage", "fai un collage delle ultime 4 foto"], ["Immagine con AI", "crea un'immagine di un drago gentile sopra Gubbio"], ["Fare un quiz", "quiz sulla storia"], ["Un indovinello", "fammi un indovinello"], ["20 domande", "giochiamo a 20 domande"], ["Impiccato", "giochiamo all'impiccato"], ["Barzelletta", "raccontami una barzelletta"], ["Favola", "raccontami una favola su un drago gentile"], ["Consigli sui film", "consigliami un film"], ["Dove guardarlo", "dove posso guardare dune"]]}, "nexus": {"nome": "NEXUS", "desc": "Conversazione libera con le intelligenze artificiali gratuite: se una finisce il piano passa alla successiva. Ricorda chi sei, ha un carattere che scegli tu e conserva tutte le conversazioni.", "abil": [["Fare una domanda", "parlami di Giove"], ["Fargli ricordare qualcosa", "ricordati che sono allergico alle noci"], ["Sapere cosa ricorda", "cosa sai di me"], ["Fargli dimenticare", "dimentica le noci"], ["Cambiare tono", "parla in modo scherzoso"], ["Risposte più corte o lunghe", "rispondi più breve"], ["Cambiare come ti chiama", "chiamami capo"]]}, "aurora": {"nome": "AURORA", "desc": "Il briefing: saluto, meteo, impegni, posta, notizie e mercati, da leggere sullo schermo o da ascoltare. Scegli cosa includere, e puoi farlo partire da solo all'ora che vuoi, mattina e sera.", "abil": [["Briefing del mattino", "briefing"], ["Briefing della sera", "briefing della sera"], ["Programmare l'orario", "programma il briefing alle 7 e 30"], ["Spegnere i briefing automatici", "disattiva il briefing automatico"]]}, "codex": {"nome": "CODEX", "desc": "Note e liste: note con titolo, colore e promemoria; la spesa divisa per reparto con i prodotti che compri spesso; liste tue con scadenze; ricerca in tutto; cestino di 30 giorni; condivisione su WhatsApp, copia o file.", "abil": [["Prendere una nota", "scrivi nota: comprare il regalo per Anna"], ["Leggere le note", "leggi le mie note"], ["Cercare", "cerca regalo nelle note"], ["Aggiungere alla spesa", "aggiungi latte e pane alla spesa"], ["Segnare come comprato", "ho comprato il latte"], ["Cose da fare", "aggiungi chiamare Mario alle cose da fare"], ["Leggere una lista", "cosa c'è nella lista della spesa"], ["Svuotare una lista", "svuota la lista della spesa"], ["Recuperare", "ripristina l'ultima cosa cancellata"]]}, "atlas": {"nome": "ATLAS", "desc": "Notizie e mercati: titoli per argomento (con riassunto), borsa, criptovalute, cambi, un listino con i valori che segui tu e avvisi di prezzo che ti avvisano a voce. Fonti gratuite, con possibile ritardo.", "abil": [["Notizie", "notizie di oggi"], ["Notizie su un tema", "notizie sull'Umbria"], ["Riassumere una notizia", "riassumi la prima notizia"], ["Criptovalute", "quanto vale il bitcoin"], ["Borsa", "come va la borsa"], ["Cambio", "quanto vale un dollaro in euro"], ["Il mio listino", "come va il mio listino"], ["Aggiungere al listino", "aggiungi tesla al mio listino"], ["Avviso di prezzo", "avvisami quando il bitcoin supera 100000"], ["Avviso di variazione", "avvisami quando l'oro si muove più del 2%"], ["Vedere gli avvisi", "i miei avvisi"]]}, "babel": {"nome": "BABEL", "desc": "Traduttore in 36 lingue (rileva la lingua, legge la traduzione, preferiti), interprete a voce, calcolatrice con sconti, IVA e prestiti, convertitore di unità e valute, dizionario, frasi di viaggio, date e ora nel mondo.", "abil": [["Tradurre", "traduci buongiorno in giapponese"], ["Come si dice", "come si dice dov'è la stazione in tedesco"], ["Interprete", "fai da interprete in inglese"], ["Spegnere l'interprete", "basta interprete"], ["Calcolare", "quanto fa 15 per 7"], ["Percentuali", "il 20 per cento di 350"], ["Convertire", "quanti chilometri sono 10 miglia"], ["Sinonimi", "sinonimi di bello"], ["Coniugare", "coniuga il verbo andare"], ["Ora nel mondo", "che ore sono a Tokyo"], ["Giorni che mancano", "quanti giorni mancano al 25 dicembre"]]}, "iris": {"nome": "IRIS", "desc": "Ti avvisa quando arriva un messaggio WhatsApp sull'app per computer. Solo lettura: non scrive e non risponde.", "abil": [["Vedere i messaggi", "ci sono messaggi whatsapp"], ["Aprire WhatsApp", "apri whatsapp"]]}, "pk": {"nome": "POCKET", "desc": "Gli strumenti del telefono, che funzionano anche senza il PC acceso: il tempo dove ti trovi, timer, sveglia e cronometro, la posta con le tue app Gmail e Outlook. Calcolatrice, convertitore, note e liste sono in BABEL e CODEX e funzionano anche a PC spento.", "abil": [["Vedere il meteo", "che tempo fa"]]}};
@@ -1020,6 +1239,11 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       if (sc) sc.classList.remove("attivo");
     }, 5000);
     impulso(); lancia(id);
+    var tr = $("traccia"), lv = $("liv-" + id);
+    if (tr && lv && lv.textContent) {
+      tr.textContent = "\u203a " + id.toUpperCase().replace("ENT", "ENTERTAINMENT").replace("ENTERTAINMENTERTAINMENT", "ENTERTAINMENT") + ": " + lv.textContent;
+      tr.classList.add("on"); clearTimeout(tr._t); tr._t = setTimeout(function () { tr.classList.remove("on"); }, 4200);
+    }
   }
   /* raggio di energia: parte dal nucleo e segue l'agente richiesto mentre orbita */
   var FASCI = {}, ANIM = null, NS = "http://www.w3.org/2000/svg";
@@ -1029,9 +1253,9 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     var r = $("raggio"); if (!r) return;
     var f = FASCI[id];
     if (!f) {
-      f = FASCI[id] = {linea: mk("line", {stroke: "#ffb347", "stroke-width": "2.2", "stroke-linecap": "round"}),
+      f = FASCI[id] = {linea: mk("line", {stroke: "var(--or)", "stroke-width": "2.2", "stroke-linecap": "round"}),
         scia: mk("line", {stroke: "#fff2cf", "stroke-width": "3.5", "stroke-linecap": "round"}),
-        testa: mk("circle", {r: "6", fill: "#fff6e0"}), onda: mk("circle", {fill: "none", stroke: "#ffb347", "stroke-width": "2"})};
+        testa: mk("circle", {r: "6", fill: "#fff6e0"}), onda: mk("circle", {fill: "none", stroke: "var(--or)", "stroke-width": "2"})};
       r.appendChild(f.linea); r.appendChild(f.scia); r.appendChild(f.onda); r.appendChild(f.testa);
     }
     f.t0 = performance.now();
@@ -1069,7 +1293,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   var NUVS = '<path d="M9 21h14a5 5 0 0 0 .5-9.97A7 7 0 0 0 10 10.5 5.3 5.3 0 0 0 9 21z" fill="#9fc7da"/>';
   function sole(cx, cy, r) {
     var raggi = ""; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; raggi += '<line x1="' + (cx + Math.cos(a) * (r + 3)).toFixed(1) + '" y1="' + (cy + Math.sin(a) * (r + 3)).toFixed(1) + '" x2="' + (cx + Math.cos(a) * (r + 6)).toFixed(1) + '" y2="' + (cy + Math.sin(a) * (r + 6)).toFixed(1) + '"/>'; }
-    return '<g class="ruota" stroke="#ffb347" stroke-width="2" stroke-linecap="round">' + raggi + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffb347"/>';
+    return '<g class="ruota" stroke="var(--or)" stroke-width="2" stroke-linecap="round">' + raggi + '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffb347"/>';
   }
   function iconaMeteo(desc) {
     var d = (desc || "").toLowerCase(), notte = new Date().getHours() < 6 || new Date().getHours() >= 20, s = "";
@@ -1083,6 +1307,15 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     else s = notte ? '<path d="M20 5a10 10 0 1 0 8 14A8.5 8.5 0 0 1 20 5z" fill="#ffe9b0"/>' : sole(16, 16, 7);
     return '<svg viewBox="0 0 32 32" role="img" aria-label="' + (desc || "meteo") + '">' + s + '</svg>';
   }
+  /* una riga di stato per ogni agente */
+  function riepiloghi() {
+    var a = api(); if (!a || !a.riepiloghi) return;
+    a.riepiloghi().then(function (r) {
+      Object.keys(r || {}).forEach(function (k) { if (!VIVO[k]) vivo(k, r[k]); });
+      var e = $("liv-ent"); if (e && (e.textContent || "").trim().length <= 1) vivo("ent", "musica e video \u00b7 pronto");
+    }).catch(function () {});
+  }
+  setTimeout(riepiloghi, 9000); setInterval(riepiloghi, 300000);
   function vivo(k, t) {
     var e = $("liv-" + k); if (e) { e.textContent = t; e.title = t; }
     document.querySelectorAll('.liv-w[data-k="' + k + '"]').forEach(function (x) { x.textContent = t; });
@@ -1094,9 +1327,15 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     vivo("iris", e.stato === "spento" ? "non attivo" : e.stato === "errore" ? "notifiche non lette" : (e.n ? e.n + " in attesa" : "nessun messaggio"));
     if (piu) attiva("iris");
   }
+  function colora(s) {
+    if (s === "ascolto" && ascoltando === false) s = "spento";
+    document.body.setAttribute("data-st", s);
+    $("stato").textContent = s === "spento" ? "MICROFONO SPENTO" : (STATI[s] || s.toUpperCase());
+  }
   function stato(s) {
-    $("stato").textContent = STATI[s] || s.toUpperCase();
+    colora(s);
     clearInterval(pulso); pulso = null;
+    try { ONDA.via(); } catch (er) {}
     if (s === "parla" || s === "pensa") { impulso(); pulso = setInterval(impulso, 1600); }
   }
   function riga(chi, testo, via) {
@@ -1124,9 +1363,31 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     s.appendChild(p);
     s.appendChild(document.createTextNode(e.online ? (e.nome + " · " + e.ms + " ms") : "Non connesso"));
   }
+  /* un impegno sparisce da timeline, CHRONOS e liste un'ora dopo la fine; resta solo nel calendario */
+  function finito(ev) {
+    try {
+      var i = new Date(ev.inizio), f = new Date(ev.fine);
+      if (!(f > i)) f = ev.tutto_giorno ? new Date(i.getTime() + 86400000) : i;
+      return f.getTime() < Date.now() - 3600000;
+    } catch (e) { return false; }
+  }
+  function eventiVivi(d) { return eventiGiorno(d).filter(function (ev) { return !finito(ev); }); }
+  /* messaggio "non c'e' niente" con icona, spiegazione e, se serve, un pulsante */
+  var ICO_V = {cal: "M3 6h18v15H3zM3 10h18M8 3v4M16 3v4", mail: "M3 6h18v13H3zM3 8l9 6 9-6", bell: "M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4", nota: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
+    lista: "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1", grafico: "M3 20h18M6 16l4-5 3 3 5-7", chat: "M4 5h16v11H9l-5 4z", musica: "M9 18V6l10-2v12M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"};
+  function vuotoB(ico, tit, sub, btTxt, fn) {
+    var d = document.createElement("div"); d.className = "vb";
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24");
+    var pa = document.createElementNS("http://www.w3.org/2000/svg", "path"); pa.setAttribute("d", ICO_V[ico] || ICO_V.nota); s.appendChild(pa); d.appendChild(s);
+    var b = document.createElement("b"); b.textContent = tit; d.appendChild(b);
+    if (sub) { var m = document.createElement("small"); m.textContent = sub; d.appendChild(m); }
+    if (btTxt && fn) { var x = document.createElement("button"); x.textContent = btTxt; x.addEventListener("click", fn); d.appendChild(x); }
+    return d;
+  }
   function ora2(d) { return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  var ULT_IMP = null;
   function impegni(e) {
-    var lista = $("lista"), elenco = e.elenco || [], f = e.fonti || {};
+    ULT_IMP = e; var lista = $("lista"), elenco = (e.elenco || []).filter(function (ev) { return !finito(ev); }), f = e.fonti || {};
     (function () {
       var ad = new Date(), g0 = new Date(ad); g0.setHours(0, 0, 0, 0); var g1 = new Date(g0.getTime() + 86400000), n = 0, prossimo = null;
       elenco.forEach(function (ev) {
@@ -1139,9 +1400,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     $("fonti").textContent = "OUTLOOK " + (f.outlook || "-").toUpperCase() + " · GOOGLE " + (f.google || "-").toUpperCase();
     lista.textContent = "";
     if (!elenco.length) {
-      var v = document.createElement("div"); v.className = "vuoto";
-      v.textContent = "Nessun impegno nei prossimi 14 giorni.";
-      lista.appendChild(v); return;
+      lista.appendChild(vuotoB("cal", "Agenda libera", "Nessun impegno nei prossimi 14 giorni.")); return;
     }
     var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
     var ultimo = "", primo = true, adesso = new Date();
@@ -1213,7 +1472,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     $("dett-titolo").textContent = scelto.toLocaleDateString("it-IT", {weekday: "long", day: "numeric", month: "long"}).toUpperCase();
     var l = $("dett-lista"); l.textContent = "";
     var el = eventiGiorno(scelto);
-    if (!el.length) { var v = document.createElement("div"); v.className = "vuoto"; v.textContent = "Nessun impegno."; l.appendChild(v); }
+    if (!el.length) l.appendChild(vuotoB("cal", "Giornata libera", "Nessun impegno in questo giorno."));
     el.forEach(function (ev) {
       var r = document.createElement("div"); r.className = "imp";
       var o = document.createElement("span"); o.className = "h"; o.textContent = ev.tutto_giorno ? "tutto" : ora2(new Date(ev.inizio));
@@ -1344,7 +1603,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       f.appendChild(i); f.appendChild(b); sc.appendChild(f); box.appendChild(sc);
     });
     var nb = $("cod-note"); nb.textContent = "";
-    if (!COD.note.length) { var v = document.createElement("div"); v.className = "vuoto"; v.textContent = "Nessuna nota."; nb.appendChild(v); }
+    if (!COD.note.length) nb.appendChild(vuotoB("nota", "Nessuna nota", "Premi NUOVA NOTA o dì: «scrivi nota: ...»."));
     COD.note.slice().reverse().forEach(function (n) {
       var d = document.createElement("div"); d.className = "nota";
       var t = document.createElement("div"); t.className = "t"; t.textContent = n.testo;
@@ -1368,6 +1627,10 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       case "agente": aiRisposta = null; attiva(e.id); break;
       case "whatsapp": whats(e); break;
       case "avviso": toast(e.titolo, e.testo); break;
+      case "sync":
+        if (typeof e.ascolto === "boolean" && e.ascolto !== ascoltando) { ascoltando = e.ascolto; $("asc").textContent = ascoltando ? "ASCOLTO: SI" : "ASCOLTO: NO"; $("asc").classList.toggle("spento", !ascoltando); colora(ascoltando ? "ascolto" : "spento"); }
+        if (typeof e.voce === "boolean" && e.voce !== vocale) { vocale = e.voce; $("voce").textContent = vocale ? "VOCE: SI" : "VOCE: NO"; $("voce").classList.toggle("spento", !vocale); }
+        break;
       case "posta": if (HRM && $("fin-ag-hermes") && !$("fin-ag-hermes").hidden) HRM.aggiorna(true); break;
       case "posta_bozza": if (HRM) HRM.bozza(e.id, e.testo); break;
       case "agenda": if (CHR && !$("fin-ag-chronos").hidden) CHR.aggiorna(); break;
@@ -1379,7 +1642,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       case "oracle_luoghi": if (ORC) ORC.luoghi(e); break;
       case "babel_interprete": if (BAB) BAB.interprete(e); break;
       case "codex_cerca": if (CDX) CDX.cerca(e.testo); break;
-      case "utente": riga("tu", e.testo); if (NEX) NEX.utente(e.testo); break;
+      case "utente": try { ONDA.utente(); } catch (er) {} riga("tu", e.testo); if (NEX) NEX.utente(e.testo); break;
       case "gioco": if (ENT) ENT.gioco(e); break;
       case "aurora_briefing": if (AUR) AUR.briefing(e); break;
       case "aurora_config": if (AUR) AUR.config(); break;
@@ -1411,6 +1674,31 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     this.textContent = vocale ? "VOCE: SI" : "VOCE: NO";
     this.classList.toggle("spento", !vocale);
     var a = api(); if (a) a.muto(!vocale);
+  });
+  /* suggerimenti sotto il nucleo: cambiano con l'ora */
+  function suggerimenti() {
+    var o = new Date().getHours(), l;
+    if (o >= 5 && o < 12) l = ["Briefing del mattino", "Cosa ho oggi?", "Meteo di oggi", "Leggi le mail"];
+    else if (o >= 12 && o < 18) l = ["Cosa ho domani?", "Leggi le mail", "Metti della musica", "Meteo di domani"];
+    else l = ["Briefing della sera", "Cosa ho domani?", "Metti della musica", "Notizie di oggi"];
+    var c = $("sugg"); if (!c) return;
+    c.textContent = "";
+    var gs = document.createElement("div"), gd = document.createElement("div");
+    gs.className = "sg s"; gd.className = "sg d"; c.appendChild(gs); c.appendChild(gd);
+    l.forEach(function (x, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = x;
+      b.addEventListener("click", function () { riga("tu", x); var a = api(); if (a) a.invia(x); });
+      (i < 2 ? gs : gd).appendChild(b);
+    });
+  }
+  suggerimenti(); setInterval(suggerimenti, 600000);
+  var ascoltando = true;
+  $("asc").addEventListener("click", function () {
+    ascoltando = !ascoltando;
+    this.textContent = ascoltando ? "ASCOLTO: SI" : "ASCOLTO: NO";
+    this.classList.toggle("spento", !ascoltando);
+    colora(ascoltando ? "ascolto" : "spento");
+    var a = api(); if (a) a.ascolto(ascoltando);
   });
   function orologio() {
     var d = new Date();
@@ -1490,14 +1778,14 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     for (var k = 15; k <= 22; k++) { var p = document.createElement("option"); p.value = k; p.textContent = "alle " + k; $("i-fin").appendChild(p); }
   })();
   function riempiImp(d) {
-    $("i-nome").value = d.nome || ""; $("i-citta").value = d.citta || ""; $("i-voce").value = d.voce || "it-IT-IsabellaNeural"; $("i-musica").value = d.musica || "youtube"; if (d.edizione === "distribuzione") { var cm = $("i-musica").closest(".campo"); if (cm) cm.style.display = "none"; $("i-musica").value = "youtube"; }
+    $("i-nome").value = d.nome || ""; $("i-citta").value = d.citta || ""; $("i-voce").value = d.voce || "it-IT-IsabellaNeural"; $("i-ric").value = d.riconoscimento || "auto"; $("i-ric-n").textContent = d.vosk_pronto ? "Modello offline installato." : "Modello offline non ancora installato: per ora uso Google."; $("i-vel").value = d.voce_velocita || "+4%"; $("i-tono").value = d.voce_tono || "+0Hz"; $("i-asc").checked = !!d.ascolto_sempre; $("i-musica").value = d.musica || "youtube"; if (d.edizione === "distribuzione") { var cm = $("i-musica").closest(".campo"); if (cm) cm.style.display = "none"; $("i-musica").value = "youtube"; }
     $("i-ant").value = String(d.agenda_anticipo != null ? d.agenda_anticipo : 10);
     $("i-conf").checked = d.agenda_conflitti !== false; $("i-pra").checked = d.agenda_pranzo !== false;
     $("i-ini").value = String(d.agenda_inizio || 9); $("i-fin").value = String(d.agenda_fine || 18);
     $("i-mavv").value = d.mail_avvisi || "tutte"; $("i-mimp").value = d.mail_importanti || "";
-    $("i-outlook").checked = !!d.usa_outlook; $("i-bm").checked = !!d.briefing_automatico; $("i-bn").checked = d.briefing_notizie !== false;
-    $("i-sen").checked = d.sentinel_avvisi !== false; $("i-wa").checked = !!d.whatsapp; $("i-wav").checked = d.whatsapp_avvisi !== false;
-    ["gemini", "openrouter", "cohere"].forEach(function (n) {
+    $("i-outlook").checked = !!d.usa_outlook; $("i-bm").checked = !!d.briefing_automatico; $("i-bn").checked = d.briefing_notizie !== false; $("i-rs").checked = d.ricapitolo_sera !== false; $("i-ro").value = String(d.ricapitolo_ora || 19);
+    $("i-sen").checked = d.sentinel_avvisi !== false; ["disco","ram","cpu","bat","rete","riavvio"].forEach(function (k) { $("i-sen-" + k).checked = d["sentinel_" + k] !== false; }); $("i-wa").checked = !!d.whatsapp; $("i-wav").checked = d.whatsapp_avvisi !== false;
+    ["gemini", "openrouter", "cohere", "groq", "mistral"].forEach(function (n) {
       var e = $("i-k-" + n); e.value = ""; e.placeholder = (d.chiavi && d.chiavi[n]) ? "gia' impostata (lascia vuoto per non cambiarla)" : "incolla qui la chiave";
     });
     $("i-px-url").value = d.proxy_url || ""; $("i-px-key").value = ""; $("i-px-key").placeholder = d.proxy_presente ? "gia' impostata (lascia vuoto per non cambiarla)" : "scegli una parola lunga (almeno 8 caratteri)";
@@ -1507,6 +1795,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   function apriImp() {
     $("imp-msg").textContent = ""; var a = api(), fatto = false;
     $("imp").hidden = false;
+    colonneImp(true);
     var vai = function (d) { if (fatto) return; fatto = true; try { riempiImp(d || {}); } catch (e) { $("imp-msg").textContent = "Impostazioni lette solo in parte."; } if (!window.matchMedia || !matchMedia("(max-width:820px)").matches) $("i-nome").focus(); };
     if (a && a.impostazioni_leggi) {
       $("imp-msg").textContent = "Leggo le impostazioni...";
@@ -1514,6 +1803,81 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       Promise.resolve(a.impostazioni_leggi()).then(function (d) { clearTimeout(t); $("imp-msg").textContent = ""; vai(d); }, function () { clearTimeout(t); $("imp-msg").textContent = "Non riesco a leggere le impostazioni: il PC non risponde."; });
     } else vai({});
   }
+  /* schede delle impostazioni: si distribuiscono nelle colonne piu' vuote, senza buchi */
+  var SCHEDE_IMP = null, COLONNE_IMP = 0;
+  function colonneImp(forza) {
+    var c = document.querySelector("#imp .corpo4"); if (!c) return;
+    if (!SCHEDE_IMP) SCHEDE_IMP = Array.prototype.slice.call(c.querySelectorAll(".scheda-l"));
+    var w = c.clientWidth; if (w < 50) return;
+    var n = Math.max(1, Math.min(4, Math.floor((w + 14) / 344)));
+    if (n === COLONNE_IMP && !forza) return;
+    COLONNE_IMP = n; var cols = [];
+    SCHEDE_IMP.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); });
+    c.textContent = "";
+    for (var i = 0; i < n; i++) { var d = document.createElement("div"); d.className = "colm"; c.appendChild(d); cols.push(d); }
+    SCHEDE_IMP.forEach(function (s) {
+      var m = cols[0]; cols.forEach(function (x) { if (x.offsetHeight < m.offsetHeight) m = x; }); m.appendChild(s);
+    });
+  }
+  window.addEventListener("resize", function () { if ($("imp") && !$("imp").hidden) colonneImp(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!$("imp").hidden) colonneImp(); }).observe($("imp"));
+  setInterval(function () { try { if (ULT_IMP) impegni(ULT_IMP); if (CHR) CHR.rendi(); } catch (e) {} }, 60000);
+  function applicaLeggero(v) {
+    document.body.classList.toggle("leggero", v === "1");
+    var sv = document.querySelectorAll("svg");
+    for (var i = 0; i < sv.length; i++) { try { if (v === "1") sv[i].pauseAnimations(); else sv[i].unpauseAnimations(); } catch (e) {} }
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var v = "0"; try { v = localStorage.getItem("jarvis_leggero") || "0"; } catch (e) {}
+    applicaLeggero(v);
+    var s = document.getElementById("i-leggero"); if (!s) return; s.value = v;
+    s.addEventListener("change", function () { applicaLeggero(s.value); try { localStorage.setItem("jarvis_leggero", s.value); } catch (e) {} });
+  });
+  /* temi colore */
+  var TEMI = {cielo: {h: 0, a: "#ffb347"}, ambra: {h: 205, a: "#ff7a3d"}, verde: {h: -45, a: "#d9ff6d"}, rosso: {h: 165, a: "#ffb347"}, viola: {h: 95, a: "#ff8fd0"}, chiaro: {h: 180, inv: 1, a: "#c46a00"}};
+  function matHue(d) { var a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928], [.213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283], [.213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072]]; }
+  function prima(hex, t) {
+    /* il colore da scrivere nel CSS perche', dopo il filtro del tema, appaia proprio "hex" */
+    var r = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16) / 255; });
+    var m = matHue(-t.h), x = m.map(function (row) { return row[0] * r[0] + row[1] * r[1] + row[2] * r[2]; });
+    if (t.inv) x = x.map(function (v) { return 1 - v; });
+    return x.map(function (v) { return Math.max(0, Math.min(255, Math.round(v * 255))); });
+  }
+  function applicaTema(n) {
+    var t = TEMI[n] || TEMI.cielo, h = document.documentElement, st = h.style;
+    if (!TEMI[n] || n === "cielo") { h.removeAttribute("data-tema"); ["--tf", "--or", "--orr", "--av", "--avr"].forEach(function (k) { st.removeProperty(k); }); return; }
+    h.setAttribute("data-tema", n);
+    st.setProperty("--tf", (t.inv ? "invert(1) " : "") + "hue-rotate(" + t.h + "deg)");
+    var o = prima(t.a, t), v = prima("#ffb347", t);
+    st.setProperty("--or", "rgb(" + o.join(",") + ")"); st.setProperty("--orr", o.join(","));
+    st.setProperty("--av", "rgb(" + v.join(",") + ")"); st.setProperty("--avr", v.join(","));
+  }
+  try { applicaTema(localStorage.getItem("jarvis_tema") || "cielo"); } catch (e) {}
+  window.jarvisTema = function (n) { applicaTema(n); try { localStorage.setItem("jarvis_tema", n); } catch (e) {} var s = document.getElementById("i-tema"); if (s) s.value = n; try { window.pywebview.api.tema_salva(n); } catch (e) {} };
+  document.addEventListener("DOMContentLoaded", function () {
+    var s = document.getElementById("i-tema"); if (!s) return; var v = "cielo"; try { v = localStorage.getItem("jarvis_tema") || "cielo"; } catch (e) {} s.value = v;
+    s.addEventListener("change", function () { window.jarvisTema(s.value); });
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    var s = document.getElementById("i-sfera"); if (!s) return;
+    var a = api(); if (a && a.sfera_stato) a.sfera_stato().then(function (v) { s.value = v ? "1" : "0"; });
+    s.addEventListener("change", function () { var b = api(); if (b) b.sfera_mostra(s.value === "1"); });
+  });
+  function applicaOlo(v) { document.body.classList.toggle("olo", v === "1" && !MOB); }
+  document.addEventListener("DOMContentLoaded", function () {
+    var v = "1"; try { v = localStorage.getItem("jarvis_olo") || "1"; } catch (e) {}
+    applicaOlo(v);
+    var s = document.getElementById("i-olo"); if (!s) return; s.value = v;
+    s.addEventListener("change", function () { applicaOlo(s.value); try { localStorage.setItem("jarvis_olo", s.value); } catch (e) {} });
+  });
+  /* dimensione del testo nelle finestre degli agenti */
+  function applicaZoom(v) { var z = parseFloat(v); if (!(z >= 0.8 && z <= 1.5)) z = 1; document.documentElement.style.setProperty("--z", String(z)); }
+  try { applicaZoom(localStorage.getItem("jarvis_zoom")); } catch (e) {}
+  document.addEventListener("DOMContentLoaded", function () {
+    var s = document.getElementById("i-zoom"); if (!s) return;
+    try { s.value = localStorage.getItem("jarvis_zoom") || "1"; if (!s.value) s.value = "1"; } catch (e) {}
+    s.addEventListener("change", function () { applicaZoom(s.value); try { localStorage.setItem("jarvis_zoom", s.value); } catch (e) {} });
+  });
   window.__apriImp = apriImp;
   $("imp-ap").addEventListener("click", apriImp);
   $("imp-chiudi").addEventListener("click", function () { $("imp").hidden = true; });
@@ -1532,12 +1896,12 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   });
   $("i-lay").addEventListener("click", function () { $("reimposta").click(); $("imp-msg").textContent = "Pannelli ripristinati."; });
   $("imp-salva").addEventListener("click", function () {
-    var d = {nome: $("i-nome").value, citta: $("i-citta").value, voce: $("i-voce").value, musica: $("i-musica").value,
+    var d = {ascolto_sempre: $("i-asc").checked, nome: $("i-nome").value, citta: $("i-citta").value, voce: $("i-voce").value, riconoscimento: $("i-ric").value, voce_velocita: $("i-vel").value, voce_tono: $("i-tono").value, musica: $("i-musica").value,
       mail_avvisi: $("i-mavv").value, mail_importanti: $("i-mimp").value, agenda_anticipo: parseInt($("i-ant").value, 10), agenda_conflitti: $("i-conf").checked, agenda_pranzo: $("i-pra").checked,
-      agenda_inizio: parseInt($("i-ini").value, 10), agenda_fine: parseInt($("i-fin").value, 10), usa_outlook: $("i-outlook").checked, briefing_automatico: $("i-bm").checked, briefing_notizie: $("i-bn").checked,
-      sentinel_avvisi: $("i-sen").checked, whatsapp: $("i-wa").checked, whatsapp_avvisi: $("i-wav").checked, google_ical: $("i-google").value, google_rimuovi: $("i-grim").checked,
+      agenda_inizio: parseInt($("i-ini").value, 10), agenda_fine: parseInt($("i-fin").value, 10), usa_outlook: $("i-outlook").checked, briefing_automatico: $("i-bm").checked, briefing_notizie: $("i-bn").checked, ricapitolo_sera: $("i-rs").checked, ricapitolo_ora: parseInt($("i-ro").value, 10),
+      sentinel_avvisi: $("i-sen").checked, sentinel_disco: $("i-sen-disco").checked, sentinel_ram: $("i-sen-ram").checked, sentinel_cpu: $("i-sen-cpu").checked, sentinel_bat: $("i-sen-bat").checked, sentinel_rete: $("i-sen-rete").checked, sentinel_riavvio: $("i-sen-riavvio").checked, whatsapp: $("i-wa").checked, whatsapp_avvisi: $("i-wav").checked, google_ical: $("i-google").value, google_rimuovi: $("i-grim").checked,
       proxy_url: $("i-px-url").value, proxy_chiave: $("i-px-key").value,
-      chiavi: {gemini: $("i-k-gemini").value, openrouter: $("i-k-openrouter").value, cohere: $("i-k-cohere").value}};
+      chiavi: {gemini: $("i-k-gemini").value, openrouter: $("i-k-openrouter").value, cohere: $("i-k-cohere").value, groq: $("i-k-groq").value, mistral: $("i-k-mistral").value}};
     var a = api(); if (!a || !a.impostazioni_salva) { $("imp-msg").textContent = "Salvataggio non disponibile qui."; return; }
     a.impostazioni_salva(d).then(function (r) { riempiImp(r || {}); $("imp-msg").textContent = "Salvato. Le modifiche sono attive."; });
   });
@@ -1551,12 +1915,13 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   }
   function applicaGeo(el, g) {
     var W = window.innerWidth, H = window.innerHeight;
-    var w = Math.max(360, Math.min(g.w, W - 16)), h = Math.max(240, Math.min(g.h, H - 16));
-    var x = Math.max(8 - w + 120, Math.min(g.x, W - 120)), y = Math.max(8, Math.min(g.y, H - 60));
+    /* la finestra sta sempre per intero nello schermo: se lo schermo si restringe, si restringe anche lei */
+    var w = Math.min(Math.max(360, g.w || 560), W - 16), h = Math.min(Math.max(240, g.h || 560), H - 16);
+    var x = Math.max(8, Math.min(g.x || 8, W - w - 8)), y = Math.max(8, Math.min(g.y || 8, H - h - 8));
     el.style.width = w + "px"; el.style.height = h + "px"; el.style.left = x + "px"; el.style.top = y + "px";
     g.w = w; g.h = h; g.x = x; g.y = y;
   }
-  var MISURE = {cal: [1100, 740], cod: [900, 640], imp: [1000, 680], "fin-ag-chronos": [700, 780], "fin-ag-hermes": [980, 760], "fin-ag-forge": [980, 800], "fin-ag-sentinel": [960, 760], "fin-ag-ent": [1000, 820], "fin-ag-atlas": [1000, 800], "fin-ag-nexus": [900, 740], "fin-ag-aurora": [960, 760], "fin-ag-codex": [980, 780], "fin-ag-babel": [980, 780], "fin-ag-oracle": [1000, 800], "fin-ag-pk": [900, 760], "fin-ag-iris": [900, 700]};
+  var MISURE = {mappa: [1000, 700], cal: [1100, 740], cod: [900, 640], imp: [1000, 680], "fin-ag-chronos": [700, 780], "fin-ag-hermes": [980, 760], "fin-ag-forge": [980, 800], "fin-ag-sentinel": [960, 760], "fin-ag-ent": [1000, 820], "fin-ag-atlas": [1000, 800], "fin-ag-nexus": [900, 740], "fin-ag-aurora": [960, 760], "fin-ag-codex": [980, 780], "fin-ag-babel": [980, 780], "fin-ag-oracle": [1000, 800], "fin-ag-pk": [900, 760], "fin-ag-iris": [900, 700]};
   function postaFin(el) {
     var g = datiFin(el), W = window.innerWidth, H = window.innerHeight;
     if (!g.w) {
@@ -1664,19 +2029,378 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     if (k === "pk" && PK) PK.aggiorna();
     if (eraNascosta) { var fb = el.querySelector(".fg,.cr,.hm"); if (fb && fb.__home) fb.__home(); }
   }
+  /* l'avviso fa reagire il nucleo: onde che partono dal centro e lampo del cuore */
+  function allerta(titolo) {
+    if (MOB || document.body.classList.contains("leggero")) return;
+    var sc = $("scena"), svg = sc && sc.querySelector("svg.atomo"); if (!svg || sc.offsetParent === null) return;
+    var a = svg.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    var cx = a.left - b.left + a.width / 2, cy = a.top - b.top + a.height / 2, k = Math.max(8, Math.min(a.width, a.height) / 30);
+    for (var i = 0; i < 3; i++) {
+      (function (i) { setTimeout(function () {
+        var o = document.createElement("div"); o.className = "onda-av"; o.style.left = cx + "px"; o.style.top = cy + "px"; o.style.setProperty("--k", k);
+        sc.appendChild(o); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 2600);
+      }, i * 420); })(i);
+    }
+    document.body.classList.add("allerta"); clearTimeout(allerta._t); allerta._t = setTimeout(function () { document.body.classList.remove("allerta"); }, 2600);
+    var old = sc.querySelector(".allerta-et"); if (old) old.remove();
+    var et = document.createElement("div"); et.className = "allerta-et"; et.textContent = "\u25c9 " + String(titolo || "AVVISO").toUpperCase().slice(0, 50);
+    sc.appendChild(et); setTimeout(function () { if (et.parentNode) et.parentNode.removeChild(et); }, 5000);
+  }
+  /* onda della voce: anello delicato attorno al nucleo, segue lo stato (parla / pensa / ascolto) */
+  var ONDA = (function () {
+    var cv = null, cx = null, liv = 0, tgt = 0, run = false, utente = 0;
+    function crea() {
+      var sc = $("scena"); if (!sc || cv) return !!cv;
+      cv = document.createElement("canvas"); cv.className = "onda-voce"; cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1";
+      sc.appendChild(cv); cx = cv.getContext("2d"); return true;
+    }
+    function giro(t) {
+      run = false;
+      var st = document.body.getAttribute("data-st"), on = !MOB && !document.body.classList.contains("leggero") && st !== "spento" && $("scena") && $("scena").offsetParent !== null;
+      if (!on || !crea()) { if (cx) cx.clearRect(0, 0, cv.width, cv.height); return; }
+      var sc = $("scena"), svg = sc.querySelector("svg.atomo"); if (!svg) return;
+      var dpr = Math.min(2, window.devicePixelRatio || 1), W = sc.clientWidth, H = sc.clientHeight;
+      if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+      var a = svg.getBoundingClientRect(), b = sc.getBoundingClientRect();
+      var X = a.left - b.left + a.width / 2, Y = a.top - b.top + a.height / 2, K = Math.min(a.width, a.height);
+      var now = t / 1000, utenteOn = now < utente;
+      tgt = st === "parla" ? 1 : utenteOn ? .75 : st === "pensa" ? .35 : .08;
+      liv += (tgt - liv) * .06;
+      var R = K * .092, N = 84, col = getComputedStyle(document.documentElement).getPropertyValue("--cy").trim() || "#5fe3ff";
+      cx.strokeStyle = col; cx.lineCap = "round"; cx.lineWidth = Math.max(1.2, K * .0028);
+      var v = st === "pensa" ? .9 : 2.6;
+      for (var i = 0; i < N; i++) {
+        var an = i / N * Math.PI * 2, f = Math.sin(now * v + i * .42) * Math.sin(now * v * .43 + i * .17);
+        var amp = K * .004 + K * .03 * liv * Math.abs(f);
+        cx.globalAlpha = .22 + .5 * liv * (.4 + Math.abs(f) * .6);
+        cx.beginPath(); cx.moveTo(X + Math.cos(an) * R, Y + Math.sin(an) * R); cx.lineTo(X + Math.cos(an) * (R + amp), Y + Math.sin(an) * (R + amp)); cx.stroke();
+      }
+      cx.globalAlpha = .12 + .18 * liv; cx.beginPath(); cx.arc(X, Y, R - K * .006, 0, 7); cx.stroke(); cx.globalAlpha = 1;
+      run = true; requestAnimationFrame(giro);
+    }
+    function via() { if (!run) { run = true; requestAnimationFrame(giro); } }
+    return { via: via, utente: function () { utente = performance.now() / 1000 + 2.2; via(); } };
+  })();
+  setInterval(function () { try { ONDA.via(); } catch (e) {} }, 1500);
+  /* tendina azioni rapide sul marchio JARVIS */
+  (function () {
+    var m = $("marchio"), t = $("tendina"); if (!m || !t) return;
+    var V = [
+      ["MAIL", "HERMES", function () { dai("Leggi le mail"); }],
+      ["AGENDA", "CHRONOS", function () { dai("Cosa ho oggi?"); }],
+      ["MUSICA", "ENTERTAINMENT", function () { dai("Metti della musica"); }],
+      ["METEO", "AURORA", function () { dai("Meteo di oggi"); }],
+      ["NOTA", "CODEX", function () { var c = $("testo"); if (c) { c.value = "Nuova nota: "; c.focus(); } }],
+      ["MICROFONO", "ASCOLTO", function () { var e = $("asc"); if (e) e.click(); }],
+      null,
+      ["PALETTE COMANDI", "CTRL+K", function () { var e = $("pal-b"); if (e) e.click(); }]
+    ];
+    function dai(x) { riga("tu", x); var a = api(); if (a) a.invia(x); }
+    function chiudi() { m.classList.remove("aperto"); m.setAttribute("aria-expanded", "false"); }
+    V.forEach(function (v) {
+      if (!v) { t.appendChild(document.createElement("hr")); return; }
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem");
+      b.appendChild(document.createTextNode(v[0])); var sm = document.createElement("small"); sm.textContent = v[1]; b.appendChild(sm);
+      b.addEventListener("click", function (e) { e.stopPropagation(); chiudi(); try { v[2](); } catch (er) {} });
+      t.appendChild(b);
+    });
+    function alt() { var o = m.classList.toggle("aperto"); m.setAttribute("aria-expanded", o ? "true" : "false"); if (o) { var f = t.querySelector("button"); if (f) f.focus(); } }
+    m.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".tendina")) return; alt(); });
+    m.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { if (e.target === m) { e.preventDefault(); alt(); } }
+      else if (e.key === "Escape") { chiudi(); m.focus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        var bs = [].slice.call(t.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+        if (!m.classList.contains("aperto")) { alt(); e.preventDefault(); return; }
+        i = e.key === "ArrowDown" ? (i + 1) % bs.length : (i - 1 + bs.length) % bs.length; bs[i].focus(); e.preventDefault();
+      }
+    });
+    document.addEventListener("mousedown", function (e) { if (!m.contains(e.target)) chiudi(); });
+  })();
+  /* scorciatoie personali (Impostazioni) */
+  (function () {
+    var L = $("sc-lista"), N = $("sc-nome"), P = $("sc-passi"), B = $("sc-ok"), M = $("sc-msg"); if (!L || !B) return;
+    function msg(t, ko) { M.textContent = t || ""; M.style.color = ko ? "var(--ko)" : ""; }
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+    function carica() {
+      var a = api(); if (!a || !a.scorciatoie_elenco) { L.textContent = ""; L.appendChild(el("div", "nota-i", "Disponibile solo nell'app Jarvis.")); return; }
+      a.scorciatoie_elenco().then(function (l) {
+        L.textContent = "";
+        if (!l || !l.length) { L.appendChild(el("div", "nota-i", "Nessuna scorciatoia. Aggiungine una qui sotto.")); return; }
+        l.forEach(function (x) {
+          var r = el("div", "sc-r"), t = el("div", "t"), sw = el("div", "sw" + (x.attiva === false ? "" : " on"));
+          sw.tabIndex = 0; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Attiva o spegni " + x.nome); sw.setAttribute("aria-checked", x.attiva === false ? "false" : "true");
+          sw.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sw.click(); } });
+          t.appendChild(el("b", null, x.nome.toUpperCase())); t.appendChild(el("small", null, x.passi.join("  \u2192  ")));
+          sw.addEventListener("click", function () { api().scorciatoie_attiva(x.id, x.attiva === false).then(carica); });
+          var go = el("button", null, "ORA"); go.type = "button"; go.addEventListener("click", function () { api().scorciatoie_esegui(x.id).then(function () { msg("Parte: " + x.nome + "."); }); });
+          var del = el("button", null, "ELIMINA"); del.type = "button"; del.addEventListener("click", function () { api().scorciatoie_elimina(x.id).then(function () { msg("Eliminata."); carica(); }); });
+          r.appendChild(sw); r.appendChild(t); r.appendChild(go); r.appendChild(del); L.appendChild(r);
+        });
+      }).catch(function () {});
+    }
+    B.addEventListener("click", function () {
+      var a = api(); if (!a || !a.scorciatoie_aggiungi) { msg("Disponibile solo nell'app Jarvis.", true); return; }
+      var passi = P.value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      a.scorciatoie_aggiungi(N.value, passi).then(function (r) {
+        if (r && r.ok) { msg("Creata. Ora basta dire: " + r.scorciatoia.nome + "."); N.value = ""; P.value = ""; carica(); } else msg((r && r.msg) || "Non riesco a crearla.", true);
+      });
+    });
+    var imp = $("imp"); if (imp && window.MutationObserver) new MutationObserver(function () { if (!imp.hidden) carica(); }).observe(imp, {attributes: true, attributeFilter: ["hidden"]});
+    window.jarvisScorciatoie = carica;
+  })();
+  /* mappa di persone e progetti */
+  var MAPPA = (function () {
+    var NS = "http://www.w3.org/2000/svg", W = MOB ? 380 : 800, H = MOB ? 620 : 480, svg = $("map-svg"), info = $("map-info"), win = $("mappa");
+    var N = [], L = [], el = {}, giro = null, drag = null, sel = null, firma = "";
+    function se(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+    function agg(n, tipo) { n.tipo = tipo; n.x = W / 2 + (Math.random() - .5) * 300; n.y = H / 2 + (Math.random() - .5) * 200; n.vx = n.vy = 0; N.push(n); return n; }
+    function costruisci(d) {
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); var f = JSON.stringify(d); if (f === firma) return; firma = f;
+      N = []; L = []; svg.textContent = "";
+      var io = agg({nome: "TU", note: [], rel: ""}, "io"); io.x = W / 2; io.y = H / 2; io.fisso = true;
+      var idx = {};
+      (d.persone || []).forEach(function (p) { idx["p:" + p.nome] = agg(p, "p"); L.push([io, idx["p:" + p.nome]]); });
+      (d.progetti || []).forEach(function (p) { idx["r:" + p.nome] = agg(p, "r"); L.push([io, idx["r:" + p.nome]]); });
+      (d.legami || []).forEach(function (l) { var a = idx["p:" + l[0]], b = idx["r:" + l[1]]; if (a && b) L.push([a, b]); });
+      L.forEach(function (l) { l.e = se("line", {"class": "legame"}); svg.appendChild(l.e); });
+      N.forEach(function (n) {
+        var g = se("g", {"class": "nodo", tabindex: "0", role: "button", "aria-label": n.nome});
+        var col = n.tipo === "io" ? "#ffffff" : n.tipo === "p" ? "#ffb347" : "#5fe3ff";
+        g.appendChild(se("circle", {r: n.tipo === "io" ? 22 : 16, fill: "#07182a", stroke: col, "stroke-width": 2}));
+        var t = se("text", {y: n.tipo === "io" ? 42 : 36, "text-anchor": "middle"}); t.textContent = n.nome.toUpperCase(); g.appendChild(t);
+        g.addEventListener("pointerdown", function (e) { drag = n; n.fisso = true; svg.setPointerCapture && 0; scegli(n); e.preventDefault(); });
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scegli(n); } });
+        n.g = g; n.col = col; svg.appendChild(g);
+      });
+      if (N.length === 1) info.textContent = "Non conosco ancora nessuno. Dimmi per esempio: Marco è mio fratello, oppure: nuovo progetto Casa.";
+      for (var i = 0; i < 260; i++) passo(1);
+      disegna(); avvia();
+    }
+    function passo(k) {
+      N.forEach(function (a) { N.forEach(function (b) { if (a === b) return; var dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 40, f = 9000 / d2; a.vx += dx / Math.sqrt(d2) * f * .02; a.vy += dy / Math.sqrt(d2) * f * .02; }); });
+      L.forEach(function (l) { var a = l[0], b = l[1], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) + .01, t = a.tipo === "io" ? 150 : 110, f = (d - t) * .012; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; });
+      N.forEach(function (n) { if (n.fisso) { n.vx = n.vy = 0; return; } n.vx *= .82; n.vy *= .82; n.x = Math.max(40, Math.min(W - 40, n.x + n.vx * k)); n.y = Math.max(30, Math.min(H - 40, n.y + n.vy * k)); });
+    }
+    function disegna() {
+      L.forEach(function (l) { l.e.setAttribute("x1", l[0].x); l.e.setAttribute("y1", l[0].y); l.e.setAttribute("x2", l[1].x); l.e.setAttribute("y2", l[1].y); });
+      N.forEach(function (n) { n.g.setAttribute("transform", "translate(" + n.x + "," + n.y + ")"); });
+    }
+    function avvia() { if (giro) return; giro = setInterval(function () { if (win.hidden) { clearInterval(giro); giro = null; return; } if (!drag) N.forEach(function (n) { if (n.tipo !== "io") n.fisso = false; }); passo(1); disegna(); }, 60); }
+    function scegli(n) {
+      sel = n; L.forEach(function (l) { l.e.style.stroke = (l[0] === n || l[1] === n) ? n.col : ""; });
+      info.textContent = "";
+      var b = document.createElement("b"); b.textContent = n.nome.toUpperCase(); info.appendChild(b);
+      var t = n.tipo === "io" ? " Il centro: tu. Qui sotto trovi le persone e i progetti che conosco." : n.tipo === "p" ? " \u00b7 " + (n.rel || "persona") + ". " + (n.note.length ? n.note.join(". ") + "." : "Nessuna nota.") : " \u00b7 progetto. " + (n.note.length ? n.note.map(function (x) { return (x[0] ? "(" + x[0] + ") " : "") + x[1]; }).join(". ") + "." : "Nessun aggiornamento.");
+      info.appendChild(document.createTextNode(t));
+    }
+    function punto(e) { var r = svg.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), ox = (r.width - W * k) / 2, oy = (r.height - H * k) / 2; return [(e.clientX - r.left - ox) / k, (e.clientY - r.top - oy) / k]; }
+    window.addEventListener("pointermove", function (e) { if (!drag) return; var p = punto(e); drag.x = Math.max(30, Math.min(W - 30, p[0])); drag.y = Math.max(30, Math.min(H - 40, p[1])); disegna(); });
+    window.addEventListener("pointerup", function () { drag = null; });
+    function carica() { var a = api(); if (!a || !a.conosco_grafo) { info.textContent = "Disponibile solo nell'app Jarvis."; return; } a.conosco_grafo().then(function (d) { costruisci(d || {}); }).catch(function () {}); }
+    function apri() { win.hidden = false; carica(); var c = $("map-chiudi"); if (c) c.focus(); }
+    function chiudi() { win.hidden = true; }
+    $("map-b").addEventListener("click", function () { win.hidden ? apri() : chiudi(); });
+    $("map-chiudi").addEventListener("click", chiudi);
+    setInterval(function () { if (!win.hidden) carica(); }, 20000);
+    return {apri: apri, accendi: function (t) {
+      if (win.hidden || !t) return; t = String(t).toLowerCase();
+      N.forEach(function (n) { if (n.tipo === "p" && new RegExp("\\b" + n.nome.split(" ")[0].replace(/[.*+?^${}()|[\]\\]/g, "") + "\\b").test(t)) { n.g.classList.add("lampo"); setTimeout(function () { n.g.classList.remove("lampo"); }, 4000); } });
+    }};
+  })();
+  (function () { var b = $("bar-b"); if (!b) return; if (MOB) { b.hidden = true; b.style.display = "none"; return; } b.addEventListener("click", function () { var a = api(); if (a && a.barra_rapida) a.barra_rapida().then(function (ok) { if (!ok) toast("Barra rapida", "Non disponibile (solo Windows, con Jarvis avviato)."); }); else toast("Barra rapida", "Disponibile solo nell'app Jarvis."); }); })();
+  /* aggiornamenti (Impostazioni) */
+  (function () {
+    var S = $("ag-stato"), B = $("ag-ok"), R = $("ag-fix"), imp = $("imp"); if (!S || !B || !R) return;
+    function base() { var a = api(); if (!a || !a.aggiorna_stato) { S.textContent = "Disponibile solo nell'app Jarvis sul PC."; return; } a.aggiorna_stato().then(function (r) { S.textContent = "Versione installata: " + (r.attuale === "sviluppo" ? "di sviluppo (la tua copia di lavoro)" : r.attuale) + "."; }).catch(function () {}); }
+    B.addEventListener("click", function () { var a = api(); if (!a || !a.aggiorna_controlla) return; S.textContent = "Controllo..."; a.aggiorna_controlla().then(function (r) { if (r.errore) { S.textContent = r.errore; R.hidden = true; return; } if (r.nuova) { S.textContent = "C'e' la versione " + r.versione + " (adesso hai " + (r.attuale === "sviluppo" ? "la copia di lavoro" : r.attuale) + ")."; R.hidden = false; } else { S.textContent = "Sei gia' alla versione piu' recente (" + r.attuale + ")."; R.hidden = true; } }).catch(function () { S.textContent = "Controllo non riuscito."; }); });
+    R.addEventListener("click", function () { var a = api(); if (!a || !a.aggiorna_installa) return; R.disabled = true; S.textContent = "Scarico e installo... non chiudere Jarvis."; a.aggiorna_installa().then(function (r) { R.disabled = false; S.textContent = r.msg; if (r.ok) R.hidden = true; }).catch(function () { R.disabled = false; S.textContent = "Aggiornamento non riuscito."; }); });
+    if (imp && window.MutationObserver) new MutationObserver(function () { if (!imp.hidden) base(); }).observe(imp, {attributes: true, attributeFilter: ["hidden"]});
+  })();
+  /* controllo di Jarvis (Impostazioni) */
+  (function () {
+    var L = $("dg-lista"), B = $("dg-ok"), R = $("dg-fix"); if (!L || !B || !R) return;
+    function mostra(v) {
+      L.innerHTML = ""; var male = 0;
+      (v || []).forEach(function (x) { var d = document.createElement("div"); d.className = "nota-i"; d.style.color = x.ok ? "" : "var(--ambra, #ffb347)"; if (!x.ok) male++; d.textContent = (x.ok ? "\u2713 " : "\u2717 ") + x.nome + (x.dettaglio ? " \u00b7 " + x.dettaglio : ""); L.appendChild(d); });
+      R.hidden = !male;
+    }
+    B.addEventListener("click", function () { var a = api(); if (!a || !a.diagnosi_controlla) { L.textContent = "Disponibile solo nell'app Jarvis sul PC."; return; } L.textContent = "Controllo..."; a.diagnosi_controlla().then(mostra).catch(function () { L.textContent = "Controllo non riuscito."; }); });
+    R.addEventListener("click", function () { var a = api(); if (!a || !a.diagnosi_ripara) return; R.disabled = true; L.textContent = "Riparo... puo' volerci qualche minuto (non chiudere Jarvis)."; a.diagnosi_ripara().then(function (r) { R.disabled = false; toast(r && r.errori && r.errori.length ? "Non sono riuscito a riparare: " + r.errori.join(", ") + " (dettagli in app.log)." : r && r.riparati && r.riparati.length ? "Riparato: " + r.riparati.join(", ") + ". Riavvia Jarvis." : "Niente da riparare."); return a.diagnosi_controlla(); }).then(mostra).catch(function () { R.disabled = false; L.textContent = "Riparazione non riuscita."; }); });
+  })();
+  /* backup (Impostazioni) */
+  (function () {
+    var S = $("bk-stato"), B = $("bk-ora"), imp = $("imp"); if (!S || !B) return;
+    function mostra(r) { S.textContent = r && r.ultimo ? "Ultimo backup: " + r.ultimo + " \u00b7 " + r.copie + " copie salvate." : "Ancora nessun backup: il primo parte da solo poco dopo l'avvio."; }
+    function carica() { var a = api(); if (!a || !a.backup_stato) { S.textContent = "Disponibile solo nell'app Jarvis."; return; } a.backup_stato().then(mostra).catch(function () {}); }
+    B.addEventListener("click", function () { var a = api(); if (!a || !a.backup_ora) return; S.textContent = "Salvo..."; a.backup_ora().then(function (r) { mostra(r); if (r && r.ok === false) S.textContent = "Il backup non e' riuscito: guarda app.log."; }).catch(function () { S.textContent = "Il backup non e' riuscito."; }); });
+    if (imp && window.MutationObserver) new MutationObserver(function () { if (!imp.hidden) carica(); }).observe(imp, {attributes: true, attributeFilter: ["hidden"]});
+  })();
+  /* anteprima voce e preset */
+  (function () {
+    var P = $("i-voce-prova"); if (!P) return;
+    P.addEventListener("click", function () { var a = api(); if (!a || !a.voce_prova) { toast("Voce", "Disponibile solo nell'app Jarvis."); return; } a.voce_prova($("i-voce").value, $("i-vel").value, $("i-tono").value); });
+    function preset(id, vel, ton) { var b = $(id); if (b) b.addEventListener("click", function () { $("i-voce").value = "it-IT-DiegoNeural"; $("i-vel").value = vel; $("i-tono").value = ton; P.click(); }); }
+    preset("i-voce-jarvis", "-4%", "-8Hz"); preset("i-voce-prof", "-8%", "-12Hz"); preset("i-voce-nat", "+0%", "-4Hz");
+  })();
   /* avvisi a comparsa */
   function toast(titolo, testo) {
+    try { allerta(titolo); } catch (e) {}
+    try { MAPPA.accendi((titolo || "") + " " + (testo || "")); } catch (e) {}
     var box = $("avvisi"), d = document.createElement("div"); d.className = "avviso";
     var s = document.createElement("small"); s.textContent = (testo || "").toUpperCase(); var b = document.createElement("b"); b.textContent = titolo || "";
     d.appendChild(s); d.appendChild(b); box.appendChild(d);
     var via = function () { if (d.parentNode) d.parentNode.removeChild(d); };
     d.addEventListener("click", via); setTimeout(via, 14000);
   }
+  /* ===== palette comandi (Ctrl+K) ===== */
+  (function () {
+    var ov = $("pal"), inp = $("pal-in"), lst = $("pal-lst"), foot = $("pal-foot");
+    if (!ov) return;
+    var sel = 0, voci = [], aperto = false;
+    function leggiLS(k, d) { try { return JSON.parse(localStorage.getItem(k) || "") || d; } catch (e) { return d; } }
+    function scriviLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    var uso = leggiLS("jarvis_pal_uso", {}), cron = leggiLS("jarvis_pal_cron", []);
+    function inviaCmd(t) { riga("tu", t); var a = api(); if (a) a.invia(t); }
+    function click(id) { var e = $(id); if (e) e.click(); }
+    function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+    var AZ = []; /* {t: titolo, ag: agente, k: parole chiave, f: azione, in: testo da completare} */
+    function cmd(t, ag, k, testo) { AZ.push({t: t, ag: ag, k: k || "", f: function () { inviaCmd(testo || t); }}); }
+    function compl(t, ag, k, pre) { AZ.push({t: t, ag: ag, k: k || "", pre: pre}); }
+    function ui(t, ag, k, f) { AZ.push({t: t, ag: ag, k: k || "", f: f}); }
+    /* agenda */
+    cmd("Cosa ho oggi?", "CHRONOS", "agenda impegni appuntamenti calendario"); cmd("Cosa ho domani?", "CHRONOS", "agenda impegni appuntamenti domani");
+    cmd("Com'è la mia giornata?", "CHRONOS", "giornata punto situazione"); cmd("Prossimo impegno", "CHRONOS", "quando"); compl("Ricordami di…", "CHRONOS", "promemoria ricorda", "ricordami di ");
+    compl("Segna in agenda…", "CHRONOS", "evento appuntamento crea", "segna in agenda "); cmd("Elenco delle routine", "CHRONOS", "automatiche programmate", "quali sono le mie routine");
+    compl("Nuova routine…", "CHRONOS", "ogni giorno automatico", "ogni giorno alle 9 "); cmd("Non disturbarmi per 2 ore", "CHRONOS", "silenzio dnd avvisi", "non disturbarmi per due ore");
+    cmd("Riattiva gli avvisi", "CHRONOS", "avvisi proattivi", "attiva gli avvisi");
+    /* posta */
+    cmd("Leggi le mail", "HERMES", "posta email non lette"); cmd("Mail importanti", "HERMES", "posta urgenti", "cosa mi sono perso di importante"); cmd("Quante mail ho?", "HERMES", "posta non lette");
+    compl("Scrivi una mail a…", "HERMES", "bozza invia posta", "scrivi una mail a "); cmd("Riepilogo delle mail", "HERMES", "riassunto posta");
+    /* file */
+    cmd("Ultimi file scaricati", "FORGE", "download recenti"); compl("Cerca un file…", "FORGE", "trova documento", "cerca il file "); compl("In quale file ho scritto…", "FORGE", "contenuto dentro testo pdf word", "in quale file ho scritto ");
+    cmd("Riordina Download", "FORGE", "cartella ordina pulisci"); cmd("Cerca file duplicati", "FORGE", "doppioni"); cmd("Cartelle più pesanti", "FORGE", "spazio disco");
+    compl("Crea un file Word…", "FORGE", "documento scheda", "crea un documento word con "); compl("Crea un foglio Excel…", "FORGE", "tabella", "crea un foglio excel con ");
+    cmd("Cosa vedi sullo schermo?", "FORGE", "guarda schermata leggi errore"); compl("Nel documento…", "FORGE", "pdf domanda contratto", "nel pdf ");
+    /* sistema */
+    cmd("Stato del PC", "SENTINEL", "prestazioni ram cpu"); cmd("Quanta RAM sto usando?", "SENTINEL", "memoria"); cmd("Quanto spazio libero ho?", "SENTINEL", "disco");
+    cmd("Batteria", "SENTINEL", "carica"); cmd("Screenshot", "SENTINEL", "cattura schermo"); cmd("Mostra il desktop", "SENTINEL", "finestre riduci tutto"); cmd("Ripristina le finestre", "SENTINEL", "riapri");
+    cmd("Quali finestre ho aperte?", "SENTINEL", "programmi"); cmd("Metti questa finestra a sinistra", "SENTINEL", "affianca"); cmd("Metti questa finestra a destra", "SENTINEL", "affianca");
+    cmd("Minimizza questa finestra", "SENTINEL", "riduci"); cmd("Ingrandisci questa finestra", "SENTINEL", "massimizza"); cmd("Alza il volume del PC", "SENTINEL", "audio più forte"); cmd("Abbassa il volume del PC", "SENTINEL", "audio");
+    cmd("Blocca il PC", "SENTINEL", "schermo lock"); cmd("Cosa rallenta il PC?", "SENTINEL", "processi lento");
+    /* ricerca e sapere */
+    compl("Cerca sul web…", "ORACLE", "internet google", "cerca su internet "); cmd("Notizie di oggi", "ORACLE", "news giornali"); compl("Spiegami…", "ORACLE", "domanda cos'è", "spiegami ");
+    /* intrattenimento */
+    cmd("Metti della musica", "ENTERTAINMENT", "spotify canzone"); cmd("Metti del rock", "ENTERTAINMENT", "musica genere"); cmd("Pausa", "ENTERTAINMENT", "musica ferma"); cmd("Riprendi la musica", "ENTERTAINMENT", "play");
+    cmd("Prossimo brano", "ENTERTAINMENT", "canzone avanti salta"); cmd("Brano precedente", "ENTERTAINMENT", "indietro"); cmd("Che canzone è?", "ENTERTAINMENT", "sta suonando"); compl("Cerca un video…", "ENTERTAINMENT", "youtube", "cerca su youtube ");
+    cmd("Raccontami una barzelletta", "ENTERTAINMENT", "battuta ridere"); cmd("Metti in pausa il video", "ENTERTAINMENT", "film youtube");
+    /* nexus: persone, progetti, riunioni */
+    cmd("Che persone conosci?", "NEXUS", "persone rubrica"); cmd("Progetti in corso", "NEXUS", "lavori"); compl("Nuovo progetto…", "NEXUS", "crea", "nuovo progetto "); compl("A che punto è il progetto…", "NEXUS", "stato", "a che punto è il progetto ");
+    compl("Chi è…", "NEXUS", "persona", "chi è "); compl("Ricordati che…", "NEXUS", "memoria ricorda", "ricordati che "); cmd("Cosa sai di me?", "NEXUS", "memoria");
+    cmd("Inizia la riunione", "NEXUS", "verbale appunti registra"); cmd("Fine riunione e verbale", "NEXUS", "termina word"); cmd("Riassumi la riunione finora", "NEXUS", "punto");
+    /* aurora, atlas, babel, codex, iris */
+    cmd("Cerca aggiornamenti di Jarvis", "SENTINEL", "versione aggiorna nuova", "c'e un aggiornamento?"); cmd("Controlla il sistema", "SENTINEL", "diagnosi problemi verifica ripara", "controlla il sistema"); cmd("Ricapitolo di oggi: cosa ho fatto", "CHRONOS", "oggi ho fatto giornata riepilogo sera", "cosa ho fatto oggi"); cmd("Briefing del mattino", "AURORA", "buongiorno riepilogo"); cmd("Briefing della sera", "AURORA", "riepilogo"); cmd("Meteo di oggi", "AURORA", "tempo pioggia"); cmd("Meteo di domani", "AURORA", "tempo previsioni"); cmd("Meteo della settimana", "AURORA", "previsioni");
+    cmd("Quotazioni di oggi", "ATLAS", "borsa mercati titoli"); cmd("Quanto vale il Bitcoin?", "ATLAS", "crypto"); compl("Converti valuta…", "ATLAS", "cambio euro dollari", "quanti dollari sono 100 euro ");
+    compl("Traduci in inglese…", "BABEL", "traduzione", "traduci in inglese "); compl("Traduci in spagnolo…", "BABEL", "traduzione", "traduci in spagnolo "); compl("Come si dice…", "BABEL", "traduzione", "come si dice in inglese ");
+    compl("Nuova nota…", "CODEX", "appunti lista", "nuova nota "); cmd("Le mie note", "CODEX", "appunti liste"); compl("Aggiungi alla lista della spesa…", "CODEX", "spesa", "aggiungi alla lista della spesa ");
+    cmd("Messaggi WhatsApp", "IRIS", "whatsapp non letti", "leggi i messaggi whatsapp"); cmd("Cosa mi sono perso di importante?", "IRIS", "whatsapp posta urgenti");
+    /* azioni dell'interfaccia */
+    AGDATI && Object.keys(AGDATI).forEach(function (k) { ui("Apri " + AGDATI[k].nome, "AGENTI", "agente finestra " + k, function () { apriSicuro(k); }); });
+    ui("Apri Impostazioni", "INTERFACCIA", "opzioni configurazione", function () { click("imp-ap"); }); ui("Apri il calendario", "INTERFACCIA", "mese giorni", function () { apriCal(); });
+    ui("Modalità Focus", "INTERFACCIA", "concentrazione pannelli", function () { click("focus"); }); ui("Ripristina i pannelli", "INTERFACCIA", "layout", function () { click("reimposta"); });
+    ui("Mappa persone e progetti", "INTERFACCIA", "grafo conosco rete", function () { click("map-b"); });
+    ui("Ascolto sì/no", "INTERFACCIA", "microfono", function () { click("asc"); }); ui("Voce sì/no", "INTERFACCIA", "audio parlato muto", function () { click("voce"); }); ui("Stop alla lettura", "INTERFACCIA", "ferma zitto", function () { click("stop"); });
+    ui("Mostra la sfera", "INTERFACCIA", "orb", function () { var a = api(); if (a && a.sfera_mostra) a.sfera_mostra(true); }); ui("Nascondi la sfera", "INTERFACCIA", "orb", function () { var a = api(); if (a && a.sfera_mostra) a.sfera_mostra(false); });
+    [["cielo", "Cielo"], ["ambra", "Ambra"], ["verde", "Verde"], ["rosso", "Rosso"], ["viola", "Viola"], ["chiaro", "Chiaro"]].forEach(function (t) { ui("Tema " + t[1], "INTERFACCIA", "colore aspetto grafica", function () { window.jarvisTema(t[0]); }); });
+    ui("Pannelli olografici sì/no", "INTERFACCIA", "vetro effetto", function () { var s = $("i-olo"); if (s) { s.value = s.value === "1" ? "0" : "1"; s.dispatchEvent(new Event("change")); } });
+    ui("Effetti ridotti sì/no", "INTERFACCIA", "pc lento leggero", function () { var s = $("i-leggero"); if (s) { s.value = s.value === "1" ? "0" : "1"; s.dispatchEvent(new Event("change")); } });
+    var rout = [], scs = [];
+    function caricaSc() { var a = api(); if (a && a.scorciatoie_elenco) a.scorciatoie_elenco().then(function (l) { scs = (l || []).filter(function (x) { return x.attiva !== false; }).map(function (x) { return {t: "Scorciatoia: " + x.nome, ag: "SCORCIATOIA", k: x.passi.join(" "), f: function () { inviaCmd(x.nome); }}; }); }).catch(function () {}); }
+    function caricaRoutine() { var a = api(); if (a && a.routine_elenco) a.routine_elenco().then(function (l) { rout = (l || []).filter(function (r) { return r.attiva; }).map(function (r) { return {t: "Esegui routine: " + r.comando, ag: "ROUTINE", k: r.quando, f: function () { inviaCmd(r.comando); }}; }); }).catch(function () {}); }
+    function ora() { var o = new Date().getHours(); return o < 12 ? ["Briefing del mattino", "Cosa ho oggi?", "Leggi le mail", "Meteo di oggi"] : o < 18 ? ["Cosa ho domani?", "Leggi le mail", "Metti della musica", "Cosa mi sono perso di importante?"] : ["Briefing della sera", "Cosa ho domani?", "Metti della musica", "Notizie di oggi"]; }
+    function punteggio(v, q) {
+      var t = norm(v.t), k = norm(v.k), ag = norm(v.ag);
+      if (!q) return 0;
+      var parole = q.split(/\s+/).filter(Boolean), s = 0;
+      for (var i = 0; i < parole.length; i++) {
+        var p = parole[i], pt = t.indexOf(p);
+        if (pt === 0) s += 14; else if (pt > 0 && t.charAt(pt - 1) === " ") s += 10; else if (pt > 0) s += 6;
+        else if (k.indexOf(p) > -1) s += 4; else if (ag.indexOf(p) > -1) s += 3;
+        else { var j = 0; for (var c = 0; c < t.length && j < p.length; c++) if (t.charAt(c) === p.charAt(j)) j++; if (j === p.length && p.length > 2) s += 1.5; else return -1; }
+      }
+      return s + (uso[v.t] ? Math.min(6, uso[v.t]) * .5 : 0);
+    }
+    function calcola(q) {
+      if (!/^[\d\s+\-*\/().,%^]+$/.test(q) || !/[+\-*\/^%]/.test(q.replace(/^\s*-/, ""))) return null;
+      try { var e = q.replace(/,/g, ".").replace(/\^/g, "**").replace(/(\d+(?:\.\d+)?)%/g, "($1/100)"); var r = Function('"use strict";return (' + e + ")")(); return (isFinite(r)) ? String(Math.round(r * 1e9) / 1e9).replace(".", ",") : null; } catch (x) { return null; }
+    }
+    function costruisci() {
+      var q = norm(inp.value).trim(), out = [], tutte = AZ.concat(rout, scs);
+      if (!q) {
+        var visti = {};
+        cron.slice(0, 5).forEach(function (t) { if (!visti[t]) { visti[t] = 1; out.push({t: t, ag: "RECENTE", gruppo: "Recenti", f: function () { inviaCmd(t); }}); } });
+        ora().forEach(function (t) { if (!visti[t]) { visti[t] = 1; var v = tutte.filter(function (x) { return x.t === t; })[0]; if (v) out.push({t: v.t, ag: v.ag, gruppo: "Suggeriti ora", f: v.f, pre: v.pre}); } });
+        var top = tutte.filter(function (x) { return uso[x.t] && !visti[x.t]; }).sort(function (a, b) { return uso[b.t] - uso[a.t]; }).slice(0, 4);
+        top.forEach(function (v) { out.push({t: v.t, ag: v.ag, gruppo: "Più usati", f: v.f, pre: v.pre}); });
+        return out;
+      }
+      var c = calcola(inp.value.trim()); if (c) out.push({t: "= " + c, ag: "CALCOLO", gruppo: "Risultato", f: function () { try { navigator.clipboard.writeText(c); } catch (e) {} toast("Copiato", c); }});
+      var pun = [];
+      tutte.forEach(function (v) { var s = punteggio(v, q); if (s >= 0) pun.push({v: v, s: s}); });
+      pun.sort(function (a, b) { return b.s - a.s; });
+      pun.slice(0, 9).forEach(function (x) { out.push({t: x.v.t, ag: x.v.ag, gruppo: "Comandi", f: x.v.f, pre: x.v.pre}); });
+      var libero = inp.value.trim();
+      out.push({t: "Chiedi a Jarvis: " + libero, ag: "INVIO", gruppo: "Libero", f: function () { inviaCmd(libero); }});
+      return out;
+    }
+    function disegna() {
+      voci = costruisci(); if (sel >= voci.length) sel = Math.max(0, voci.length - 1);
+      lst.textContent = ""; var g = null;
+      voci.forEach(function (v, i) {
+        if (v.gruppo !== g) { g = v.gruppo; var h = document.createElement("li"); h.className = "pal-g"; h.setAttribute("role", "presentation"); h.textContent = g.toUpperCase(); lst.appendChild(h); }
+        var li = document.createElement("li"); li.setAttribute("role", "option"); li.id = "pal-o" + i; if (i === sel) { li.className = "sel"; li.setAttribute("aria-selected", "true"); }
+        var a = document.createElement("span"); a.textContent = v.t; var b = document.createElement("small"); b.textContent = v.ag;
+        li.appendChild(a); li.appendChild(b); li.addEventListener("mousemove", function () { if (sel !== i) { sel = i; segna(); } }); li.addEventListener("click", function () { sel = i; esegui(); });
+        lst.appendChild(li);
+      });
+      inp.setAttribute("aria-activedescendant", "pal-o" + sel);
+      var s = lst.querySelector(".sel"); if (s) s.scrollIntoView({block: "nearest"});
+    }
+    function segna() { lst.querySelectorAll("li.sel").forEach(function (e) { e.className = ""; e.removeAttribute("aria-selected"); }); var e = $("pal-o" + sel); if (e) { e.className = "sel"; e.setAttribute("aria-selected", "true"); } }
+    function chiudi() { if (!aperto) return; aperto = false; ov.hidden = true; var t = $("testo"); if (t && document.activeElement === inp) t.blur(); }
+    function apri(testo) { aperto = true; ov.hidden = false; inp.value = testo || ""; sel = 0; caricaRoutine(); caricaSc(); disegna(); inp.focus(); inp.select(); }
+    function esegui() {
+      var v = voci[sel]; if (!v) return;
+      if (v.pre !== undefined) { inp.value = v.pre; inp.focus(); sel = 0; disegna(); return; }
+      uso[v.t] = (uso[v.t] || 0) + 1; scriviLS("jarvis_pal_uso", uso);
+      var libero = /^Chiedi a Jarvis: /.test(v.t) ? v.t.replace(/^Chiedi a Jarvis: /, "") : (v.ag !== "AGENTI" && v.ag !== "INTERFACCIA" && v.ag !== "CALCOLO" ? v.t : null);
+      if (libero) { cron = [libero].concat(cron.filter(function (x) { return x !== libero; })).slice(0, 20); scriviLS("jarvis_pal_cron", cron); }
+      chiudi(); try { v.f(); } catch (e) { toast("Comando non riuscito", (e && e.message) || ""); }
+    }
+    inp.addEventListener("input", function () { sel = 0; disegna(); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { sel = Math.min(voci.length - 1, sel + 1); segna(); var s = $("pal-o" + sel); if (s) s.scrollIntoView({block: "nearest"}); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { sel = Math.max(0, sel - 1); segna(); var s2 = $("pal-o" + sel); if (s2) s2.scrollIntoView({block: "nearest"}); e.preventDefault(); }
+      else if (e.key === "Enter") { e.preventDefault(); esegui(); }
+      else if (e.key === "Tab" && voci[sel]) { e.preventDefault(); var v = voci[sel]; inp.value = v.pre !== undefined ? v.pre : v.t.replace(/…$/, ""); disegna(); }
+      else if (e.key === "Escape") { e.preventDefault(); chiudi(); }
+    });
+    ov.addEventListener("mousedown", function (e) { if (e.target === ov) chiudi(); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); aperto ? chiudi() : apri(""); }
+      else if (e.key === "Escape" && aperto) chiudi();
+    });
+    var bt = $("pal-b"); if (bt) bt.addEventListener("click", function () { aperto ? chiudi() : apri(""); });
+    window.jarvisPalette = apri;
+  })();
   /* finestra di CHRONOS */
   var CHR = null, HRM = null, FRG = null, SEN = null, ENT = null, TH = null, ATL = null, NEX = null, AUR = null, CDX = null, BAB = null, ORC = null, PK = null, IRS = null, SIS = {cpu: [], ram: []};
   function hh(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   /* schermata a riquadri: ogni agente si apre su una griglia di azioni, ogni riquadro apre la sua pagina */
   var ICONE = {
+    upload: '<path d="M24 32V10M15 19l9-9 9 9"/><path d="M8 30v10h32V30"/>',
     clock: '<circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 4"/>',
     search: '<circle cx="21" cy="21" r="11"/><path d="M29 29l11 11"/>',
     folder: '<path d="M6 14h13l4 5h19v21H6z"/><path d="M6 24h36"/>',
@@ -1696,6 +2420,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     bell: '<path d="M12 34V22a12 12 0 0 1 24 0v12l4 4H8z"/><path d="M20 42h8"/>',
     plus: '<circle cx="24" cy="24" r="17"/><path d="M24 15v18M15 24h18"/>',
     mail: '<rect x="5" y="11" width="38" height="26" rx="3"/><path d="M5 14l19 14 19-14"/>',
+    send: '<path d="M5 24L43 7 33 41 23 28z"/><path d="M43 7L23 28"/>',
     inbox: '<path d="M6 28l6-18h24l6 18v12H6z"/><path d="M6 28h12l2 4h8l2-4h12"/>',
     star: '<path d="M24 5l5.5 12 13 1.5-9.7 8.8 2.7 12.9L24 33.3 12.5 40.2l2.7-12.9L5.5 18.5l13-1.5z"/>',
     warn: '<path d="M24 6L45 41H3z"/><path d="M24 19v11M24 35v.1"/>',
@@ -1736,7 +2461,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     aurora: {OGGI: ["sun", "Il tuo briefing, da leggere o ascoltare"], METEO: ["cloud", "Previsioni dei prossimi giorni"], CONTENUTI: ["sort", "Cosa includere e in che ordine"], ORARI: ["clock", "Quando partire da solo"], AIUTO: ["help", "Cosa puoi dirmi"]},
     nexus: {CONVERSAZIONE: ["chat", "Parla o scrivi a Jarvis"], MEMORIA: ["brain", "Cosa sa di te: correggi o cancella"], PERSONALITA: ["mask", "Tono, lunghezza, come ti chiama"], CRONOLOGIA: ["clock", "Rileggi, cerca, esporta"], AIUTO: ["help", "Cosa puoi dirgli"]},
     atlas: {NOTIZIE: ["news", "Titoli per argomento, apri o riassumi"], MERCATI: ["chart", "Borsa, indici e materie prime"], CRIPTO: ["coin", "Bitcoin e le altre criptovalute"], CAMBI: ["swap", "Tassi e convertitore di valute"], LISTINO: ["star", "I valori che segui tu"], AVVISI: ["bell", "Ti avviso quando un prezzo si muove"], AIUTO: ["help", "Cosa so fare e cosa puoi dirmi"]},
-    forge: {RECENTI: ["clock", "Gli ultimi file creati o modificati"], CERCA: ["search", "Trova un file per nome"], CARTELLE: ["folder", "Sfoglia le cartelle del PC"], CREA: ["doc", "Documenti e tabelle, anche scritti dall'AI"], RIORDINA: ["sort", "Metti in ordine una cartella"], AIUTO: ["help", "Cosa so fare e cosa puoi dirmi"]},
+    forge: {RECENTI: ["clock", "Gli ultimi file creati o modificati"], RILASCIA: ["upload", "Trascina un file e dimmi cosa farne"], CERCA: ["search", "Trova un file per nome"], CARTELLE: ["folder", "Sfoglia le cartelle del PC"], CREA: ["doc", "Documenti e tabelle, anche scritti dall'AI"], RIORDINA: ["sort", "Metti in ordine una cartella"], AIUTO: ["help", "Cosa so fare e cosa puoi dirmi"]},
     sentinel: {STATO: ["pulse", "Processore, memoria, batteria"], PROGRAMMI: ["apps", "Cosa consuma di più, apri o chiudi"], DISCHI: ["disk", "Spazio libero e cartelle pesanti"], RAPIDI: ["bolt", "Volume, luminosità, blocco, spegni"], AIUTO: ["help", "Cosa so fare e cosa puoi dirmi"]},
     ent: {MUSICA: ["note", "Lettore, playlist, umore"], VIDEO: ["play", "Cerca e guarda su YouTube"], FOTO: ["cam", "Ritocca, ridimensiona, collage, immagini AI"], GIOCHI: ["pad", "Quiz, indovinelli, impiccato"], STORIE: ["book", "Barzellette, favole, film e serie"], AIUTO: ["help", "Cosa so fare e cosa puoi dirmi"]}
   };
@@ -1923,7 +2648,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     function listino(forza) {
       if (!gL.children.length) mL("Carico il listino...");
       chiama("atlas_listino", [], function (r) {
-        vL = r.voci; mL(""); gL.textContent = ""; if (!r.voci.length) gL.appendChild(hh("div", "vuoto", "Il listino è vuoto: aggiungi i valori che vuoi tenere d'occhio."));
+        vL = r.voci; mL(""); gL.textContent = ""; if (!r.voci.length) gL.appendChild(vuotoB("grafico", "Listino vuoto", "Aggiungi i valori che vuoi tenere d'occhio."));
         r.quote.forEach(function (q) { gL.appendChild(card(q, bt("TOGLI", function () { chiama("atlas_listino_togli", [q.simbolo], function () { listino(true); }, mL); }, "ko"))); });
       }, mL);
     }
@@ -1943,7 +2668,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     sV.appendChild(hh("div", "vuoto", "Jarvis controlla i prezzi ogni 5 minuti e ti avvisa una sola volta finché il valore non rientra."));
     function avvisi() {
       chiama("atlas_avvisi", [], function (r) {
-        lV.textContent = ""; if (!r.avvisi.length) lV.appendChild(hh("div", "vuoto", "Nessun avviso. Creane uno qui sotto o a voce: «avvisami quando il bitcoin supera 100000»."));
+        lV.textContent = ""; if (!r.avvisi.length) lV.appendChild(vuotoB("bell", "Nessun avviso", "Creane uno qui sotto o a voce: «avvisami quando il bitcoin supera 100000»."));
         r.avvisi.forEach(function (a) {
           var q = r.quote[a.simbolo], rg = hh("div", "at-r" + (a.scattato ? " scat" : "")), tx = a.tipo === "variazione" ? "si muove più del " + a.soglia + "% in un giorno" : (a.tipo === "sopra" ? "sale sopra " : "scende sotto ") + num(a.soglia);
           rg.appendChild(hh("b", null, a.nome + " " + tx)); rg.appendChild(hh("small", null, (q && !q.errore ? "Ora: " + num(q.prezzo) + " " + unita(q) + " (" + (q.var >= 0 ? "+" : "") + q.var.toFixed(2).replace(".", ",") + "%)" : "prezzo non disponibile") + (a.scattato ? " · SCATTATO" : "") + (a.attivo ? "" : " · SPENTO")));
@@ -1986,7 +2711,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     }
     function carica() {
       if (caricata) return; caricata = true;
-      chiama("nexus_recenti", [], function (l) { log.textContent = ""; if (!l.length) log.appendChild(hh("div", "vuoto", "Nessuna conversazione ancora: scrivi qui sotto o parla.")); l.forEach(function (x) { bolla(x.ruolo, x.testo, x.ts); }); }, mC);
+      chiama("nexus_recenti", [], function (l) { log.textContent = ""; if (!l.length) log.appendChild(vuotoB("chat", "Nessuna conversazione", "Scrivi qui sotto o parla.")); l.forEach(function (x) { bolla(x.ruolo, x.testo, x.ts); }); }, mC);
     }
     function invia() {
       var t = inp.value.trim(); if (!t) return; inp.value = ""; var a = api(); if (a) a.invia(t);
@@ -1998,6 +2723,11 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     sM.appendChild(hh("div", "vuoto", "Sono le cose che Jarvis sa di te e usa in ogni risposta. Puoi correggerle o toglierle. A voce: «ricordati che…», «dimentica…»."));
     var fm = hh("div", "sn-bt"); fm.appendChild(nuovo); fm.appendChild(bt("AGGIUNGI", function () { var t = nuovo.value.trim(); if (!t) return; chiama("nexus_fatto_aggiungi", [t], function () { nuovo.value = ""; mM("Aggiunto."); fatti(); }, mM); }));
     nuovo.addEventListener("keydown", function (e) { if (e.key === "Enter") fm.lastChild.click(); }); sM.appendChild(fm); sM.appendChild(lM);
+    var sAb = sez("COSA HO NOTATO DI TE"), mAb = msgDi(sAb), tAb = hh("div", "vuoto", "");
+    sAb.appendChild(hh("div", "vuoto", "Gli agenti notano cosa ascolti, quali notizie segui e quali agenti usi di piu', e lo usano per rispondere meglio. Salvo solo conteggi, mai i testi. Puoi azzerare tutto quando vuoi."));
+    sAb.appendChild(tAb); sAb.appendChild(bt("DIMENTICA LE ABITUDINI", function () { chiama("nexus_abitudini_azzera", [], function () { abit(); }, mAb); }));
+    function abit() { chiama("nexus_abitudini", [], function (r) { tAb.textContent = r && r.testo ? r.testo : "Ancora niente: servono un po' di giorni d'uso."; }, mAb); }
+    abit();
     function fatti() {
       chiama("nexus_fatti", [], function (l) {
         lM.textContent = ""; if (!l.length) lM.appendChild(hh("div", "vuoto", "Non so ancora niente di te."));
@@ -2104,7 +2834,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     sC.appendChild(hh("div", "vuoto", "Scegli cosa entra nel briefing del mattino e in quello della sera, e in che ordine.")); sC.appendChild(lC);
     var nr = hh("div", "sn-bt"); nr.appendChild(hh("span", null, "Quante notizie leggere:")); [1, 2, 3, 4, 5, 6].forEach(function (n) { nSel.appendChild(new Option(String(n), String(n))); }); nr.appendChild(nSel); sC.appendChild(nr);
     nSel.addEventListener("change", function () { cfg.notizie_n = parseInt(nSel.value, 10); salva(mC, "Salvato."); });
-    var NOMI_S = {meteo: "Meteo (di sera: il tempo di domani)", impegni: "Impegni di oggi", domani: "Impegni di domani", posta: "Posta non letta", notizie: "Notizie", mercati: "Mercati e il tuo listino"};
+    var NOMI_S = {meteo: "Meteo (di sera: il tempo di domani)", impegni: "Impegni di oggi", domani: "Impegni di domani", posta: "Posta non letta", notizie: "Notizie", mercati: "Mercati e il tuo listino", promemoria: "Promemoria del giorno", liste: "Scadenze e lista della spesa", whatsapp: "WhatsApp non letti"};
     function salva(msg, ok) { chiama("aurora_config_salva", [cfg], function (c) { cfg = c; if (ok) msg(ok); }, msg); }
     function contenuti() {
       chiama("aurora_config", [], function (c) { cfg = c; nSel.value = String(c.notizie_n); disC(); }, mC);
@@ -2227,7 +2957,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
         return r;
       }
       var corpo = hh("div", "cx-l");
-      if (!aperte.length && !fatte.length) corpo.appendChild(hh("div", "vuoto", "Lista vuota."));
+      if (!aperte.length && !fatte.length) corpo.appendChild(vuotoB("lista", "Lista vuota", "Aggiungi una voce per iniziare."));
       if (nome === "spesa") { (D.reparti || []).forEach(function (rep) { var g = aperte.filter(function (v) { return v.rep === rep; }); if (!g.length) return; corpo.appendChild(hh("div", "sn-h", rep.toUpperCase())); g.forEach(function (v) { corpo.appendChild(riga(v)); }); }); }
       else aperte.forEach(function (v) { corpo.appendChild(riga(v)); });
       if (fatte.length) { corpo.appendChild(hh("div", "sn-h", "FATTE")); fatte.forEach(function (v) { corpo.appendChild(riga(v)); }); }
@@ -2809,7 +3539,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     }
     function disegnaPl(lista) {
       var sc = selPl.value; lPl.textContent = ""; selPl.textContent = ""; selPl.appendChild(new Option("Scegli una playlist...", ""));
-      if (!lista.length) lPl.appendChild(hh("div", "vuoto", "Non hai ancora playlist."));
+      if (!lista.length) lPl.appendChild(vuotoB("musica", "Nessuna playlist", "Quando ne crei una su Spotify compare qui."));
       lista.forEach(function (p) {
         if (p.id !== "__liked") selPl.appendChild(new Option(p.nome, p.id));
         var rp = riga2(p.img, p.nome, p.n == null ? "Playlist" : p.n + " brani", [bt("APRI", function () { apriPl(p); }), bt("METTI", function () { metti(p, null); })]);
@@ -2849,7 +3579,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       if (t.id !== ultimoId) {
         ultimoId = t.id; infoBox.hidden = true; lCoda.textContent = "";
         var pross = (st.track_window.next_tracks || []).slice(0, 12);
-        if (!pross.length) lCoda.appendChild(hh("div", "vuoto", "La coda è vuota."));
+        if (!pross.length) lCoda.appendChild(vuotoB("musica", "Coda vuota", "Dì: «metti …» per iniziare."));
         pross.forEach(function (x) {
           var im = x.album && x.album.images && x.album.images.length ? x.album.images[x.album.images.length - 1].url : "";
           lCoda.appendChild(riga2(im, x.name, (x.artists || []).map(function (a) { return a.name; }).join(", "), [bt("METTI", function () { chiama("musica_riproduci", [x.uri], function () {}, mM); })]));
@@ -2881,6 +3611,15 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     function lbl(t, el) { var d = hh("label", "en-lab"); d.appendChild(hh("span", null, t)); d.appendChild(el); return d; }
     function colore(v, lab) { var i = hh("input"); i.type = "color"; i.value = v; i.setAttribute("aria-label", lab); return i; }
     function nomeF(p) { return p.split(/[\\/]/).pop(); }
+    sF.appendChild(hh("div", "sn-h", "TRASCINA QUI LE FOTO"));
+    var zonaFoto = hh("div");
+    zonaRilascio(zonaFoto, {senzaTesto: true, accept: "image/*", sotto: "JPG, PNG, WEBP... Le foto trascinate si selezionano da sole: poi usa RITOCCO, CONVERTI o COLLAGE qui sotto",
+      dopo: function (r) {
+        if (selF.indexOf(r.percorso) < 0) selF.push(r.percorso);
+        vaiF(r.percorso.replace(/[\\/][^\\/]*$/, ""), "");
+        setTimeout(function () { disegnaFoto(); cambioSel(); }, 900);
+      }});
+    sF.appendChild(zonaFoto);
     sF.appendChild(hh("div", "sn-h", "DOVE SONO LE FOTO"));
     var navF = hh("div", "sn-bt"), cercaF = hh("div", "sn-bt"), cartF = hh("div", "sn-bt"), contF = hh("small", null, ""), gF = hh("div", "en-gf"), vistaF = {percorso: "", testo: ""}, radiciF = [], sottoF = [], genF = null, titF = "";
     var cIn2 = campo("Cerca una foto per nome in tutte le cartelle principali", "Cerca foto"), cOk2 = bt("CERCA", function () { var t = cIn2.value.trim(); if (t) vaiF("", t); });
@@ -3187,8 +3926,71 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     tileHome(box, "sentinel");
     return box;
   }
+  /* zona di trascinamento file (FORGE e FOTO): copio il file, poi dico a Jarvis cosa farne */
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+  function zonaRilascio(host, opz) {
+    var voci = [], zona = hh("div", "rl-zona"), inp = document.createElement("input"), elenco = hh("div"), chips = hh("div", "rl-chips"),
+        ta = hh("textarea", "rl-ta"), bGo = hh("button", null, "ESEGUI"), bCart = hh("button", null, "APRI CARTELLA"), bVuota = hh("button", null, "SVUOTA"),
+        msg = hh("div", "fg-msg"), riga = hh("div", "fg-f");
+    msg.setAttribute("aria-live", "polite");
+    zona.tabIndex = 0; zona.setAttribute("role", "button"); zona.setAttribute("aria-label", "Trascina qui i file oppure premi per sceglierli");
+    zona.appendChild(hh("span", "rl-piu", "+")); zona.appendChild(hh("b", null, "TRASCINA QUI I FILE")); zona.appendChild(hh("small", null, opz.sotto || "oppure premi per sceglierli"));
+    inp.type = "file"; inp.multiple = true; inp.hidden = true; if (opz.accept) inp.accept = opz.accept;
+    function di(t, ko) { msg.className = "fg-msg" + (ko ? " ko" : ""); msg.textContent = t || ""; }
+    function disegna() {
+      elenco.textContent = "";
+      voci.forEach(function (v, i) {
+        var r = hh("div", "rl-voce"), n = hh("span", null, v.nome), k = hh("em", null, v.kb + " KB"), x = hh("button", null, "TOGLI");
+        x.addEventListener("click", function () { voci.splice(i, 1); disegna(); });
+        r.appendChild(n); r.appendChild(k); r.appendChild(x); elenco.appendChild(r);
+      });
+    }
+    function prendi(lista) {
+      var a = api(); if (!a || !a.rilascia) { di("Non disponibile qui.", true); return; }
+      Array.prototype.slice.call(lista || []).forEach(function (f) {
+        if (f.size > 60 * 1048576) { di(f.name + ": troppo grande (massimo 60 MB).", true); return; }
+        var rd = new FileReader();
+        rd.onload = function () {
+          var b64 = String(rd.result).split(",")[1] || "";
+          di("Carico " + f.name + "...");
+          a.rilascia(f.name, b64).then(function (r) {
+            if (r && r.ok) { voci.push(r); disegna(); di("Pronto: " + r.nome + ". Scrivi cosa vuoi farne."); if (opz.dopo) opz.dopo(r); }
+            else di((r && r.msg) || "Non sono riuscito a caricare il file.", true);
+          });
+        };
+        rd.onerror = function () { di("Non riesco a leggere " + f.name + ".", true); };
+        rd.readAsDataURL(f);
+      });
+    }
+    zona.addEventListener("click", function () { inp.click(); });
+    zona.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+    inp.addEventListener("change", function () { prendi(inp.files); inp.value = ""; });
+    ["dragenter", "dragover"].forEach(function (n) { zona.addEventListener(n, function (e) { e.preventDefault(); e.stopPropagation(); zona.classList.add("su"); }); });
+    zona.addEventListener("dragleave", function () { zona.classList.remove("su"); });
+    zona.addEventListener("drop", function (e) { e.preventDefault(); e.stopPropagation(); zona.classList.remove("su"); prendi(e.dataTransfer && e.dataTransfer.files); });
+    (opz.chips || []).forEach(function (c) {
+      var b = hh("button", null, c); b.addEventListener("click", function () { ta.value = c.replace(/\u2026$/, " "); ta.focus(); }); chips.appendChild(b);
+    });
+    ta.rows = 3; ta.placeholder = opz.segnaposto || "Cosa vuoi fare con questi file?"; ta.setAttribute("aria-label", "Cosa vuoi fare con i file");
+    bGo.addEventListener("click", function () {
+      var a = api(); if (!a || !a.rilascio_esegui) { di("Non disponibile qui.", true); return; }
+      if (!voci.length) { di("Prima trascina almeno un file.", true); return; }
+      if (!ta.value.trim()) { di("Scrivi cosa vuoi farne.", true); return; }
+      bGo.disabled = true;
+      a.rilascio_esegui(voci.map(function (v) { return v.percorso; }), ta.value).then(function (r) {
+        bGo.disabled = false;
+        di(r && r.ok ? "Inviato a Jarvis: guarda le comunicazioni, ti risponde a voce e a schermo." : (r && r.msg) || "Errore.", !(r && r.ok));
+      });
+    });
+    bCart.addEventListener("click", function () { var a = api(); if (a && a.rilascio_cartella) a.rilascio_cartella(); });
+    bVuota.addEventListener("click", function () { voci = []; disegna(); di(""); });
+    [bGo, bCart, bVuota].forEach(function (b) { riga.appendChild(b); });
+    (opz.senzaTesto ? [zona, inp, elenco, msg] : [zona, inp, elenco, chips, ta, riga, msg]).forEach(function (x) { host.appendChild(x); });
+    return {aggiungi: prendi};
+  }
   function costruisciForge(aiutoEl) {
-    var box = hh("div", "fg"), barraT = hh("div", "fg-tab"), PANN = {}, ORDINE = ["RECENTI", "CERCA", "CARTELLE", "CREA", "RIORDINA", "AIUTO"];
+    var box = hh("div", "fg"), barraT = hh("div", "fg-tab"), PANN = {}, ORDINE = ["RECENTI", "RILASCIA", "CERCA", "CARTELLE", "CREA", "RIORDINA", "AIUTO"];
     box.appendChild(barraT);
     function mostra(t) {
       ORDINE.forEach(function (n) { if (PANN[n]) PANN[n].x.hidden = n !== t; if (PANN[n]) PANN[n].b.classList.toggle("sel", n === t); });
@@ -3254,6 +4056,9 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       }
       righe();
     }
+    /* rilascia: trascina un file e dì cosa farne */
+    var sRil = sez("RILASCIA", "Trascina qui un file (Word, Excel, PDF, testo...). Ne tengo una copia di lavoro: l'originale non si tocca. Poi scrivi cosa vuoi fare.");
+    zonaRilascio(sRil, {sotto: "Word, Excel, PDF, testo, foto", chips: ["Cambia l'intestazione in\u2026", "Sostituisci \u2026 con \u2026", "Riassumi questo file", "Converti in PDF", "Aggiungi un foglio chiamato\u2026", "Rinomina il foglio \u2026 in \u2026", "Aggiungi in fondo\u2026"]});
     /* crea */
     var sC = sez("CREA", "Scrivi cosa deve contenere: Jarvis scrive il documento completo, per esempio la ricetta della carbonara con ingredienti e procedimento, una lettera, una relazione, una tabella di spese."), fC = hh("div", "fg-f"), tipo = hh("select"), arg = hh("textarea"), nom = hh("input"), lab = hh("label"), ai = hh("input"), bC = hh("button", null, "CREA E APRI");
     [["docx", "Word"], ["xlsx", "Excel"], ["txt", "Testo"]].forEach(function (o) { var op = hh("option", null, o[1]); op.value = o[0]; tipo.appendChild(op); });
@@ -3363,7 +4168,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     }
     function disegna() {
       lista.textContent = ""; var v = visibili();
-      if (!v.length) lista.appendChild(hh("div", "vuoto", D.messaggi.length ? "Nessuna email con questo filtro." : "Nessuna email."));
+      if (!v.length) lista.appendChild(D.messaggi.length ? vuotoB("mail", "Nessuna email qui", "Con questo filtro non c'è niente: prova \"Tutte\".") : vuotoB("mail", "Posta in ordine", "Nessuna email da mostrare.", "CONTROLLA ORA", function () { carica(true); }));
       v.forEach(function (m) {
         var riga = hh("div", "hm-r" + (scelte[m.id] ? " scelta" : "")), ck = hh("input"); ck.type = "checkbox"; ck.checked = !!scelte[m.id]; ck.setAttribute("aria-label", "Seleziona: " + m.oggetto);
         ck.addEventListener("change", function () { if (ck.checked) scelte[m.id] = true; else delete scelte[m.id]; riga.classList.toggle("scelta", ck.checked); barraSel(); });
@@ -3465,11 +4270,33 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     barra(); anteprimaVuota(); carica(false);
     var hEls = [top, sBar, errBox, corpo]; if (aiutoEl) box.appendChild(aiutoEl);
     function vaiF(f) { filtro = f; scelte = {}; disegna(); barra(); }
+    var sInv = hh("div", "inv"), invCap = hh("div", "inv-cap"), invErr = hh("div", "erra"), invLista = hh("div", "inv-lista"), invAgg = hh("button", "inv-agg", "AGGIORNA");
+    invCap.appendChild(hh("span", null, "Le ultime 15 email inviate, da tutti gli account")); invCap.appendChild(invAgg);
+    sInv.appendChild(invCap); sInv.appendChild(invErr); sInv.appendChild(invLista); box.appendChild(sInv); sInv.hidden = true;
+    function caricaInviate(forza) {
+      var a = api(); if (!a || !a.hermes_inviate) { invErr.textContent = "Non disponibile qui."; return; }
+      invErr.textContent = ""; invLista.textContent = ""; invLista.appendChild(hh("div", "vuoto", "Carico la posta inviata..."));
+      a.hermes_inviate(!!forza).then(function (r) {
+        r = r || {}; invLista.textContent = "";
+        invErr.textContent = (r.errori && r.errori.length) ? r.errori.join(" \u00b7 ") : (r.ok === false ? (r.msg || "Non riesco a leggere la posta inviata.") : "");
+        var el = r.messaggi || [];
+        if (!el.length) { invLista.appendChild(vuotoB("mail", "Nessuna email inviata", "Quando ne invii una la trovi qui, con l'account usato.")); return; }
+        el.forEach(function (m) {
+          var riga = hh("div", "inv-r"), d = m.ts ? new Date(m.ts * 1000).toLocaleString("it-IT", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
+          riga.appendChild(hh("div", "inv-o", m.oggetto));
+          riga.appendChild(hh("div", "inv-d", "A: " + m.a)); riga.appendChild(hh("div", "inv-m", "Da " + m.account + (d ? " \u00b7 " + d : "")));
+          invLista.appendChild(riga);
+        });
+        if (TH) TH.sub("INVIATE", el.length + " recenti");
+      });
+    }
+    invAgg.addEventListener("click", function () { caricaInviate(true); });
     TH = tileHome(box, "hermes", [
       {nome: "TUTTE", icona: "inbox", sub: "Tutta la posta in arrivo", els: hEls, apri: function () { vaiF("tutte"); }},
       {nome: "NON LETTE", icona: "mail", sub: "Da leggere", els: hEls, apri: function () { vaiF("non_lette"); }},
       {nome: "IMPORTANTI", icona: "flag", sub: "Le email che contano", els: hEls, apri: function () { vaiF("importanti"); }},
       {nome: "SPAM", icona: "warn", sub: "Selezionale ed eliminale", els: hEls, apri: function () { vaiF("spam"); }},
+      {nome: "INVIATE", icona: "send", sub: "Le ultime 15, con l'account usato", els: [sInv], apri: function () { caricaInviate(false); }},
       {nome: "AIUTO", icona: "help", sub: "Cosa so fare e cosa puoi dirmi", els: [aiutoEl]}]);
     return box;
   }
@@ -3485,6 +4312,45 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     var lab = hh("label"), ck = hh("input"); ck.type = "checkbox"; lab.appendChild(ck); lab.appendChild(document.createTextNode("Scrivi in Outlook (evento)"));
     var bt = hh("button", null, "AGGIUNGI"); form.appendChild(inp); form.appendChild(lab); form.appendChild(bt); sAgg.appendChild(form);
     var msg = hh("div", "cr-msg"); msg.setAttribute("aria-live", "polite"); sAgg.appendChild(msg);
+    var sRt = sez("ROUTINE"), lRt = hh("div", "cr-lista"), fRt = hh("div", "cr-add"), mRt = hh("div", "cr-msg"), gSel = [0, 1, 2, 3, 4, 5, 6];
+    var pRt = hh("p", null, "Cose che faccio da solo a un orario. Prima di inviare o cancellare chiedo sempre conferma. Puoi anche dirmelo a voce: ogni venerdi alle 17 riordina la cartella Download."); pRt.style.cssText = "font-size:13px;color:var(--mu);margin:0 0 8px";
+    var iRt = hh("input"); iRt.type = "text"; iRt.placeholder = "es. riordina la cartella Download"; iRt.setAttribute("aria-label", "Cosa deve fare la routine");
+    var oRt = hh("input"); oRt.type = "time"; oRt.value = "09:00"; oRt.setAttribute("aria-label", "Orario");
+    var gRt = hh("span"); gRt.style.cssText = "display:inline-flex;gap:4px";
+    ["L", "M", "M", "G", "V", "S", "D"].forEach(function (l, i) {
+      var b = hh("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"][i]); b.style.cssText = "padding:4px 8px;min-width:28px";
+      b.addEventListener("click", function () { var k = gSel.indexOf(i); if (k > -1) gSel.splice(k, 1); else gSel.push(i); b.setAttribute("aria-pressed", k < 0); b.style.opacity = k < 0 ? "1" : ".45"; });
+      gRt.appendChild(b);
+    });
+    var bRt = hh("button", null, "AGGIUNGI"); fRt.appendChild(iRt); fRt.appendChild(oRt); fRt.appendChild(gRt); fRt.appendChild(bRt);
+    sRt.appendChild(pRt); sRt.appendChild(lRt); sRt.appendChild(fRt); sRt.appendChild(mRt); mRt.setAttribute("aria-live", "polite");
+    function dirt(t, ko) { mRt.className = "cr-msg" + (ko ? " ko" : ""); mRt.textContent = t || ""; }
+    function caricaRt() {
+      var a = api(); if (!a || !a.routine_elenco) return;
+      a.routine_elenco().then(function (l) {
+        lRt.textContent = "";
+        if (!l || !l.length) { lRt.appendChild(hh("div", "cr-vuoto", "Nessuna routine. Aggiungine una qui sotto.")); return; }
+        l.forEach(function (r) {
+          var riga = hh("div", "cr-voce"), tx = hh("span", null, r.quando + " \u00b7 " + r.comando); tx.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere;opacity:" + (r.attiva ? 1 : .5);
+          riga.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--ln,#14485f)";
+          riga.appendChild(tx);
+          [["ORA", function () { a.routine_esegui(r.id).then(function () { dirt("Eseguita: " + r.comando); }); }],
+           [r.attiva ? "PAUSA" : "ATTIVA", function () { a.routine_attiva(r.id, !r.attiva).then(caricaRt); }],
+           ["ELIMINA", function () { a.routine_elimina(r.id).then(function () { dirt("Eliminata."); caricaRt(); }); }]].forEach(function (x) {
+            var b = hh("button", null, x[0]); b.type = "button"; b.addEventListener("click", x[1]); riga.appendChild(b);
+          });
+          lRt.appendChild(riga);
+        });
+      });
+    }
+    bRt.addEventListener("click", function () {
+      var a = api(); if (!a || !a.routine_aggiungi) { dirt("Disponibile solo nell'app Jarvis.", true); return; }
+      if (!iRt.value.trim()) { dirt("Scrivi cosa deve fare.", true); return; }
+      a.routine_aggiungi(gSel.slice(), oRt.value, iRt.value).then(function (r) {
+        if (r && r.ok) { dirt("Routine creata: " + r.routine.quando + "."); iRt.value = ""; caricaRt(); } else dirt((r && r.msg) || "Non riesco a crearla.", true);
+      });
+    });
+    caricaRt();
     var sAnt = sez("AVVISO PRIMA DEGLI EVENTI"), ant = hh("div", "cr-ant"), sel = hh("select");
     [[0, "Mai"], [5, "5 minuti prima"], [10, "10 minuti prima"], [15, "15 minuti prima"], [30, "30 minuti prima"], [60, "1 ora prima"]].forEach(function (o) {
       var op = hh("option", null, o[1]); op.value = o[0]; sel.appendChild(op);
@@ -3511,7 +4377,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       for (var i = 0; i < 7; i++) {
         (function (i) {
           var d = new Date(oggi); d.setDate(oggi.getDate() + i);
-          var evs = eventiGiorno(d), b = hh("button", "cr-g" + (i === 0 ? " oggi" : ""));
+          var evs = eventiVivi(d), b = hh("button", "cr-g" + (i === 0 ? " oggi" : ""));
           b.appendChild(hh("small", null, ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"][d.getDay()]));
           b.appendChild(hh("b", null, String(d.getDate())));
           var pt = hh("div", "pt"), viste = {};
@@ -3526,9 +4392,9 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       }
       [0, 1].forEach(function (n) {
         var d = new Date(oggi); d.setDate(oggi.getDate() + n);
-        var evs = eventiGiorno(d).filter(function (ev) { return n > 0 || ev.tutto_giorno || new Date(ev.fine) >= ora || new Date(ev.inizio) >= ora; });
+        var evs = eventiVivi(d).filter(function (ev) { return n > 0 || ev.tutto_giorno || new Date(ev.fine) >= ora || new Date(ev.inizio) >= ora; });
         lOggi.appendChild(hh("div", "giorno", n === 0 ? "OGGI" : "DOMANI"));
-        if (!evs.length) lOggi.appendChild(hh("div", "vuoto", n === 0 ? "Nient'altro per oggi." : "Domani sei libero."));
+        if (!evs.length) lOggi.appendChild(n === 0 ? vuotoB("cal", "Giornata libera", "Nient'altro in agenda per oggi.") : vuotoB("cal", "Domani sei libero", "Nessun impegno previsto."));
         evs.forEach(function (ev) { lOggi.appendChild(riga(ev)); });
       });
     }
@@ -3551,7 +4417,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       conflitti(); rendi();
       lProm.textContent = ""; sel.value = String(DATI.anticipo); ck.disabled = !DATI.outlook;
       lab.title = DATI.outlook ? "" : "Attiva Outlook nelle Impostazioni";
-      if (!DATI.promemoria.length) { lProm.appendChild(hh("div", "vuoto", "Nessun promemoria.")); return; }
+      if (!DATI.promemoria.length) { lProm.appendChild(vuotoB("bell", "Nessun promemoria", "Scrivilo qui sotto o dì: «ricordami domani alle 10 di chiamare Mario».")); return; }
       DATI.promemoria.forEach(function (p) {
         var r = hh("div", "cr-p" + (p.scaduto ? " scad" : "")), d = new Date(p.quando);
         r.appendChild(hh("span", "q", giornoEt(d) + " " + ora2(d) + (p.ripeti ? " \u21bb" : "")));
@@ -3589,6 +4455,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
       {nome: "SETTIMANA", icona: "week", sub: "Come sei carico nei prossimi 7 giorni", els: ee(cs["SETTIMANA"])},
       {nome: "PROMEMORIA", icona: "bell", sub: "Quelli attivi, da spuntare", els: ee(cs["PROMEMORIA"])},
       {nome: "NUOVO", icona: "plus", sub: "Aggiungi un promemoria o un evento", els: ee(cs["AGGIUNGI"])},
+      {nome: "ROUTINE", icona: "clock", sub: "Cose che faccio da solo a un orario", els: ee(cs["ROUTINE"])},
       {nome: "AVVISI", icona: "sound", sub: "Quando avvisarti prima degli eventi", els: ee(cs["AVVISO PRIMA DEGLI EVENTI"])},
       {nome: "AIUTO", icona: "help", sub: "Cosa so fare e cosa puoi dirmi", els: ee(aiutoEl)}]);
     return box;
@@ -3662,10 +4529,38 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
     LAYO = {ordine: PAN.slice(), chiusi: [], focus: false, fin: {}}; applicaLay(); salvaLay();
     document.querySelectorAll(".fin").forEach(function (el) { el.classList.remove("max"); if (!el.hidden) postaFin(el); });
   });
+  /* layout con nome */
+  var LSAL = {};
+  function lsLeggi() { try { LSAL = JSON.parse(localStorage.getItem("jarvis_lay_nomi") || "{}") || {}; } catch (e) { LSAL = {}; } }
+  function lsScrivi() { try { localStorage.setItem("jarvis_lay_nomi", JSON.stringify(LSAL)); } catch (e) {} var a = api(); if (a && a.layout_salva_nomi) a.layout_salva_nomi(JSON.stringify(LSAL)); }
+  function lsMostra() {
+    var s = $("i-lay-lista"); if (!s) return; s.innerHTML = "";
+    var n = Object.keys(LSAL);
+    if (!n.length) { var o = document.createElement("option"); o.value = ""; o.textContent = "Nessun layout salvato"; s.appendChild(o); return; }
+    n.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; s.appendChild(o); });
+  }
+  function lsMsg(m) { var e = $("imp-msg"); if (e) e.textContent = m; }
+  lsLeggi(); lsMostra();
+  $("i-lay-salva").addEventListener("click", function () {
+    var n = ($("i-lay-nome").value || "").trim();
+    if (!n) { lsMsg("Scrivi un nome per il layout."); return; }
+    LSAL[n] = JSON.stringify(LAYO); lsScrivi(); lsMostra(); $("i-lay-lista").value = n; $("i-lay-nome").value = ""; lsMsg("Layout \"" + n + "\" salvato.");
+  });
+  $("i-lay-usa").addEventListener("click", function () {
+    var n = $("i-lay-lista").value; if (!n || !LSAL[n]) { lsMsg("Nessun layout da usare."); return; }
+    caricaLay(LSAL[n]); salvaLay();
+    document.querySelectorAll(".fin").forEach(function (el) { el.classList.remove("max"); if (!el.hidden) postaFin(el); });
+    lsMsg("Layout \"" + n + "\" applicato.");
+  });
+  $("i-lay-del").addEventListener("click", function () {
+    var n = $("i-lay-lista").value; if (!n || !LSAL[n]) return;
+    delete LSAL[n]; lsScrivi(); lsMostra(); lsMsg("Layout eliminato.");
+  });
   try { var ls = localStorage.getItem("jarvis_layout"); if (ls) caricaLay(ls); else applicaLay(); } catch (e) { applicaLay(); }
   function pronto() {
     var a = api(); if (a && a.pronto) a.pronto(); avviaSpotify();
     if (a && a.codex_dati && !pronto.cod) { pronto.cod = 1; a.codex_dati().then(function (d) { if (d) { COD = d; riepCod(); } }); }
+    if (a && a.layout_nomi_leggi && !pronto.lsn) { pronto.lsn = 1; a.layout_nomi_leggi().then(function (s) { if (s) { try { LSAL = JSON.parse(s) || {}; localStorage.setItem("jarvis_lay_nomi", s); } catch (e) {} lsMostra(); } }); }
     if (a && a.layout_leggi && !pronto.lay) { pronto.lay = 1; a.layout_leggi().then(function (s) { if (s) { caricaLay(s); } }); }
   }
   window.addEventListener("pywebviewready", pronto);
@@ -3700,6 +4595,7 @@ button.tl-ind{height:30px;font-size:11px;padding:0 14px}
   }
   window.addEventListener("pywebviewready", function () { setTimeout(benvenuto, 1500); });
 
+  window.__jarvis_ok = true;
   setTimeout(pronto, 1500);
 })();
 </script>

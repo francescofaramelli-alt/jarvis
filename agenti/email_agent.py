@@ -46,7 +46,12 @@ def riconosce(c):
         return False
     if _pos["offset"] > 0 and re.fullmatch(r"(altre|altri|continua|prossime|avanti|vai avanti)( email| mail)?", c):
         return True
+    if re.search(r"\b(scriv\w*|mand\w*|invi\w*|compon\w*|prepar\w*|nuov[ao]|redig\w*|crea\w*|fai|fammi)\b.*\b(email|e-mail|mail)\b", c) and \
+            not re.search(r"\b(risposta|rispondi|bozza)\b", c):
+        return False  # scrivere una mail nuova lo fa il cervello, chiedendo account e contenuto
     if re.search(r"\b(email|e-mail|mail|posta)\b", c):
+        return True
+    if re.match(r"\s*(rispondi|rispondigli|rispondile)\b", c) and not re.search(r"whats|messaggio|in modo|pi[uù] (breve|lung|formal|informal)|corto|meno", c):
         return True
     if re.search(r"\b(prepara|scrivi)\b.*\b(risposta|bozza)\b|\brispondi a\b", c):
         return _mittente_noto(c)
@@ -117,10 +122,23 @@ def _connetti(a, sola_lettura=True):
     return m
 
 
+def _cerca(m, a, solo_non_lette=True):
+    """Gmail: solo la scheda Principale (niente Promozioni, Social, Aggiornamenti, Forum). Altri server: tutta la posta in arrivo."""
+    if "gmail" in a.get("server", "imap.gmail.com").lower() and base.CONFIG.get("posta_solo_principale", True) is not False:
+        try:
+            q = "in:inbox category:primary" + (" is:unread" if solo_non_lette else "")
+            t, d = m.uid("search", None, "X-GM-RAW", '"' + q + '"')
+            if t == "OK":
+                return t, d
+        except Exception as e:
+            print("(posta: filtro Principale non disponibile:", e, ")")
+    return m.uid("search", None, "UNSEEN" if solo_non_lette else "ALL")
+
+
 def _non_lette(a, limite=10, corpo=True):
     """Restituisce (totale, elenco di email) per un account IMAP."""
     m = _connetti(a)
-    _, d = m.uid("search", None, "UNSEEN")
+    _, d = _cerca(m, a)
     uids = d[0].split()
     campi = "(BODY.PEEK[])" if corpo else "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])"
     elenco = []
@@ -326,7 +344,7 @@ def controlla_nuove(parla):
             nome = a.get("nome", a["utente"])
             try:
                 m = _connetti(a)
-                _, d = m.uid("search", None, "UNSEEN")
+                _, d = _cerca(m, a)
                 uids = [int(x) for x in d[0].split()]
                 if nome not in ultimi:
                     ultimi[nome] = max(uids) if uids else 0
@@ -360,6 +378,82 @@ def controlla_nuove(parla):
 # HERMES: elenco, ricerca, riassunti e bozze (sola lettura: non invia e non cancella mai)
 # ======================================================================
 PAROLE_IMPORTANTI = ["urgente", "scadenza", "fattura", "pagamento", "sicurezza", "accesso non riconosciuto"]
+_cache_inv = {"t": 0.0, "dati": None}
+
+
+def _cartella_inviata(m):
+    """Il nome della cartella 'Posta inviata' di una casella IMAP."""
+    try:
+        _, el = m.list()
+        for riga in el or []:
+            s = riga.decode("latin-1") if isinstance(riga, bytes) else str(riga)
+            mm = re.match(r'\((.*?)\)\s+(?:"[^"]*"|NIL)\s+(.+)$', s)
+            if mm and re.search(r"\\Sent", mm.group(1), re.I):
+                return mm.group(2).strip().strip('"')
+    except Exception:
+        pass
+    for n in ("[Gmail]/Sent Mail", "[Gmail]/Posta inviata", "Sent", "INBOX.Sent", "Posta inviata", "Sent Items", "Elementi inviati"):
+        try:
+            if m.select('"' + n + '"', readonly=True)[0] == "OK":
+                return n
+        except Exception:
+            continue
+    return None
+
+
+def _inviate_imap(a, limite):
+    m = _connetti(a)
+    try:
+        cart = _cartella_inviata(m)
+        if not cart:
+            return []
+        m.select('"' + cart + '"', readonly=True)
+        _, d = m.uid("search", None, "ALL")
+        uids = d[0].split()[-limite:]
+        if not uids:
+            return []
+        _, dati = m.uid("fetch", b",".join(uids), "(UID BODY.PEEK[HEADER.FIELDS (TO SUBJECT DATE)])")
+        voci = []
+        for el in dati:
+            if isinstance(el, tuple):
+                voci.append([el[0], el[1]])
+        nome = a.get("nome", a["utente"])
+        out = []
+        for meta, head in voci:
+            mu = re.search(rb"UID (\d+)", meta)
+            msg = email.message_from_bytes(head)
+            a_ = _pulisci(_dec(msg.get("To"))) or "(nessun destinatario)"
+            out.append({"a": a_, "oggetto": _pulisci(_dec(msg.get("Subject"))) or "(senza oggetto)", "ts": _ts(msg),
+                        "account": a["utente"], "id": f"i|{nome}|{mu.group(1).decode() if mu else ''}|sent"})
+        return out
+    finally:
+        try:
+            m.logout()
+        except Exception:
+            pass
+
+
+def inviate(forza=False, limite=15):
+    """Le ultime email inviate (dalle caselle IMAP e da Outlook), con l'account usato. {messaggi, errori}."""
+    if not forza and _cache_inv["dati"] is not None and time.time() - _cache_inv["t"] < 60:
+        return _cache_inv["dati"]
+    tutte, errori = [], []
+    for a in _account():
+        try:
+            tutte += _inviate_imap(a, limite)
+        except Exception as e:
+            errori.append(f"{a.get('nome', a['utente'])}: {e}")
+    if _outlook_attivo():
+        try:
+            tutte += outlook_com.inviate(limite)
+        except Exception as e:
+            errori.append(f"Outlook: {e}")
+    tutte.sort(key=lambda m: m.get("ts", 0.0), reverse=True)
+    dati = {"messaggi": tutte[:limite], "errori": errori}
+    _cache_inv.update(t=time.time(), dati=dati)
+    return dati
+
+
 _cache = {"t": 0.0, "dati": None}
 _MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
 _ESCLUSE = ("rispondi", "prepara", "scrivi", "risposta", "bozza", "una", "alla", "all", "mail", "email", "posta", "per", "con", "dicendo", "che")
@@ -374,7 +468,13 @@ def _extra_importanti():
 
 def _importante(m):
     testo = (m.get("da", "") + " " + m.get("indirizzo", "") + " " + m.get("oggetto", "")).lower()
-    return any(p in testo for p in _extra_importanti() + PAROLE_IMPORTANTI)
+    if any(p in testo for p in _extra_importanti() + PAROLE_IMPORTANTI):
+        return True
+    try:
+        from agenti import conosco
+        return conosco.vip(m.get("da", "") + " " + m.get("indirizzo", "")) is not None
+    except Exception:
+        return False
 
 
 _SPAM_OGG = re.compile(r"\b(offert\w*|sconti?|scontat\w*|saldi|promo\w*|gratis|gratuit\w*|black friday|cyber monday|ultimi giorni|solo oggi|"
@@ -407,9 +507,9 @@ def _indirizzo(da):
 def _elenco_imap(a, limite):
     m = _connetti(a)
     try:
-        _, u = m.uid("search", None, "UNSEEN")
+        _, u = _cerca(m, a)
         non_lette = len(u[0].split())
-        _, d = m.uid("search", None, "ALL")
+        _, d = _cerca(m, a, False)
         uids = d[0].split()[-limite:]
         if not uids:
             return non_lette, []

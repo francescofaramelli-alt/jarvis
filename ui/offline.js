@@ -153,6 +153,9 @@
         if (n === "codex_dati") { codice = j.r || codice; scrivi("jv_codex", codice); }
         else if (n === "codex_tutto" && j.r && j.r.r) { codice = j.r.r; scrivi("jv_codex", codice); }
         if (n === "agenda_dati" && JV.salvaAgenda) JV.salvaAgenda(j.r);
+        if (n === "nexus_fatti" || n === "nexus_pers" || n === "nexus_recenti") scrivi("jv_cl_" + n, j.r);
+        else if (n === "impostazioni_leggi") { scrivi("jv_set", j.r); if (!JV.coda.length) { try { LS.removeItem("jv_set_loc"); } catch (x) {} } }
+        else if (/^(iris_stato|iris_chat|iris_storia|hermes_inviate|aurora_config)$/.test(n)) scrivi("jv_cl_" + n, j.r);
         return j.r;
       }, function (e) {
         if (e && e.message && !(e instanceof TypeError) && e.name !== "AbortError") throw e;

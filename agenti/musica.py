@@ -5,6 +5,7 @@ import webbrowser
 from urllib.parse import quote
 
 import base
+import memoria
 import motore
 import spotify
 
@@ -13,7 +14,9 @@ INUTILI = (r"\b(riproduci|mettimi|metti|suona|suonami|fammi sentire|ascolta|su s
            r"per favore|la canzone|canzone|brano|musica di|musica|la playlist|playlist|l'album|album|di|dei|il|lo|la|l')\b")
 PAROLE = (r"\b(musica|canzone|brano|riproduci|metti|mettimi|ascolta|suona|suonami|spotify|youtube|"
           r"pausa|riprendi|prossim[ao]|successiv[ao]|precedente|volume|sta suonando|salta)\b"
-          r"|ordine casuale|\bshuffle\b|ripeti (questo|questa|il brano|la canzone|la playlist|in loop)|non ripetere"
+          r"|\b(in coda|alla coda|accoda|accodami)\b|ordine casuale|riproduzione casuale|\bshuffle\b|ripeti (questo|questa|il brano|la canzone|la playlist|in loop)|non ripetere"
+          r"|(musica|canzone|brano|playlist|questa|questo)\W+(\w+\W+)?(fa|fanno) schifo|che schifo di (musica|canzone|brano)|non sopporto (questa|questo|la musica|la canzone)|mi ha stufato (questa|questo|la musica|la canzone)|(preferisco|preferirei|mi piace di più|mi piace più) (il |la |lo |l')?(rock|metal|pop|jazz|classica|rap|trap|dance|elettronica|blues|reggae|country|punk|indie|lofi|lo-fi|techno|house|soul|funk|disco|cantautori|italiana|latina|hip hop)\b"
+          r"|non mi piace( più)?( questa| questo| il brano| la canzone| la musica)?|cambia (canzone|brano|musica)|un'altra (canzone|musica)|altra canzone"
           r"|mi piace (questa|questo|il brano|la canzone)|salva (questa|questo|il brano|la canzone)"
           r"|aggiungi (questa|questo|il brano|la canzone)( canzone| brano)? (a|alla|nella) |quella canzone che|la canzone che (fa|dice|dicono)"
           r"|\b(info|informazioni|curiosit[aà]|significato)\b.{0,14}\b(brano|canzone)\b|(ho bisogno di|mi serve) (concentrar|rilassar|calmar|dormire|musica|energia)"
@@ -22,6 +25,10 @@ PAROLE = (r"\b(musica|canzone|brano|riproduci|metti|mettimi|ascolta|suona|suonam
 
 def riconosce(c):
     return re.search(PAROLE, c) is not None
+
+
+def _norm_acc(t):
+    return t.lower().replace("più", "piu").replace("è", "e")
 
 
 def _norm(t):
@@ -158,10 +165,50 @@ def _umore_play(query, frase):
     return f"Metto {r[0]['name']}, {frase}."
 
 
+_GENERI = r"(rock|metal|pop|jazz|classica|rap|trap|dance|elettronica|blues|reggae|country|punk|indie|lofi|lo-fi|techno|house|soul|funk|disco|cantautori|italiana|latina|hip hop)"
+_NO = r"fa schifo|fanno schifo|che schifo|non sopporto|mi ha stufato|non mi piace|odio|brutta|basta con"
+
+
+def _gusto(c):
+    """Frasi come 'mi fa schifo questa musica, preferisco il rock': tolgo il brano, ricordo il gusto e metto qualcosa che gli piace."""
+    prefer = re.search(r"(?:preferisco|preferirei|mi piace di piu|mi piace piu)\s+(?:il |la |lo |l'|del |della |un po' di )?" + _GENERI + r"\b", c)
+    no = re.search(_NO, c)
+    if not (no or prefer):
+        return None
+    if not prefer and not re.search(r"musica|canzone|brano|questa|questo|quella|quello", c):
+        return None
+    try:
+        cur = spotify.in_riproduzione()
+    except Exception:
+        cur = None
+    if no and cur:
+        memoria.aggiungi("Non gli piace " + cur[1])
+    if prefer:
+        g = prefer.group(1)
+        memoria.aggiungi("Gli piace la musica " + g)
+        memoria.osserva("musica", g, 3)
+        return _umore_play(g + " hits", "nel tuo genere")
+    # nessun genere detto: uso i gusti che conosco
+    d = memoria._leggi(memoria.ABIT, {}).get("musica") or {}
+    top = [k for k, v in sorted(d.items(), key=lambda x: -x[1]) if v >= 2]
+    if top:
+        return _umore_play(top[0], "perche' so che ti piace")
+    spotify.avanti()
+    return "Va bene, cambio brano."
+
+
 def _spotify(c):
     try:
+        g = _gusto(_norm_acc(c))
+        if g:
+            return g
+        if re.search(r"\b(in coda|alla coda|accoda|accodami)\b", c):
+            return _coda(c)
         if re.search(r"ordine casuale|\bshuffle\b|casuale|non ripetere|ripeti (questo|questa|il brano|la canzone|la playlist|in loop)", c):
             return _casuale_ripeti(c)
+        if re.search(r"non mi piace|cambia (canzone|brano|musica)|un'altra (canzone|musica)|altra canzone", c):
+            spotify.avanti()
+            return "Va bene, cambio brano."
         if re.search(r"mi piace (questa|questo|il brano|la canzone)|salva (questa|questo|il brano|la canzone)", c):
             b = spotify.mi_piace()
             _cambiato()
@@ -175,17 +222,17 @@ def _spotify(c):
         um = _umore(c) if re.search(r"(musica|playlist|qualcosa|canzoni|brani) (per|da) |ho bisogno di|mi serve", c) else None
         if um:
             return _umore_play(*um)
-        if re.search(r"\bpausa\b|ferma la musica|ferma spotify", c):
-            spotify.pausa()
+        if re.search(r"\bpausa\b|ferma la musica|ferma spotify|zitta la musica|spegni la musica", c):
+            _comando(spotify.pausa, 0xB3)
             return "Messa in pausa."
         if re.search(r"\briprendi\b|continua (la )?(musica|canzone)|fai ripartire", c):
-            spotify.riprendi()
+            _comando(spotify.riprendi, 0xB3)
             return "Riprendo."
         if re.search(r"prossim[ao]|successiv[ao]|\bsalta\b", c):
-            spotify.avanti()
+            _comando(spotify.avanti, 0xB0)
             return "Passo al prossimo brano."
         if re.search(r"precedente|torna indietro", c):
-            spotify.indietro()
+            _comando(spotify.indietro, 0xB1)
             return "Torno al brano precedente."
         if re.search(r"sta suonando|che (canzone|musica|brano)", c):
             r = spotify.in_riproduzione()
@@ -213,11 +260,28 @@ def _spotify(c):
         return str(e) if str(e) != "nessun_dispositivo" else "Non trovo nessun dispositivo Spotify acceso."
 
 
+def _coda(c):
+    q = re.sub(r"\b(aggiungi|aggiungimi|metti|mettimi|accoda|accodami|in coda|alla coda|la canzone|il brano|la|il|lo|canzone|brano|di|per favore|dopo|a seguire)\b", " ", c)
+    q = re.sub(r"\s+", " ", q).strip()
+    if not q:
+        return "Quale brano vuoi mettere in coda?"
+    r = spotify.cerca(q, ["track"])["track"]
+    if not r:
+        return f"Non ho trovato {q} su Spotify."
+    try:
+        spotify.in_coda(r[0]["uri"])
+    except Exception as e:
+        return "Non riesco ad aggiungerlo alla coda: serve Spotify acceso."
+    return f"Ho messo in coda {r[0]['name']}, di {r[0]['artists'][0]['name']}."
+
+
 def _riproduci(c):
     ricerca = re.sub(INUTILI, " ", c)
     ricerca = re.sub(r"\s+", " ", ricerca).strip()
     if not ricerca:
         ricerca = "musica rilassante"
+    else:
+        memoria.osserva("musica", ricerca)
         c += " playlist"
     if "playlist" in c or ("musica" in c and not re.search(r"\b(canzone|brano)\b", c)):
         r = spotify.cerca(ricerca, ["playlist"])["playlist"]
@@ -234,11 +298,29 @@ def _riproduci(c):
     solo_brano = re.search(r"\b(canzone|brano)\b", c) is not None
     if artisti and not solo_brano and difflib.SequenceMatcher(None, _norm(artisti[0]["name"]), _norm(ricerca)).ratio() >= 0.8:
         spotify.riproduci(artisti[0]["uri"])
+        memoria.osserva("musica", artisti[0]["name"])
         return f"Metto {artisti[0]['name']}."
     if brani:
         spotify.riproduci(brani[0]["uri"])
+        memoria.osserva("musica", brani[0]["artists"][0]["name"])
         return f"Metto {brani[0]['name']}, di {brani[0]['artists'][0]['name']}."
     return f"Non ho trovato {ricerca} su Spotify."
+
+
+def _comando(funzione, tasto):
+    """Comando a Spotify; se non risponde (nessun dispositivo, rete, errore) uso il tasto multimediale di Windows: vale per qualunque player, anche YouTube nel browser."""
+    try:
+        funzione()
+        return
+    except Exception as e:
+        print("(spotify:", str(e)[:80], "-> tasto multimediale)")
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        u.keybd_event(tasto, 0, 1, 0)
+        u.keybd_event(tasto, 0, 3, 0)
+    except Exception as e:
+        raise RuntimeError("non riesco a comandare la musica") from e
 
 
 def esegui(c):

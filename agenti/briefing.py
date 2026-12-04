@@ -35,6 +35,16 @@ def _saluto(ora):
     return "Buongiorno" if ora < 13 else "Buon pomeriggio" if ora < 18 else "Buonasera"
 
 
+def _attendi_dati(secondi=18):
+    """All'accensione i calendari e il meteo arrivano qualche secondo dopo: aspetto invece di dire che non li leggo."""
+    fine = time.time() + secondi
+    while time.time() < fine:
+        l = _live()
+        if l.get("impegni") and l.get("meteo"):
+            return
+        time.sleep(1)
+
+
 def _live():
     try:
         import live
@@ -105,6 +115,68 @@ def _posta():
     return f"Hai {tot} email non lette. Le piu' recenti sono di " + ", ".join(mitt[:3]) + "."
 
 
+def _promemoria(domani=False):
+    """I promemoria di Jarvis che cadono oggi (o domani, la sera)."""
+    try:
+        from agenti import agenda
+        giorno = (datetime.datetime.now() + datetime.timedelta(days=1 if domani else 0)).date()
+        voci = []
+        for v in agenda._attive():
+            try:
+                dt = datetime.datetime.fromisoformat(v["quando"])
+            except Exception:
+                continue
+            if dt.date() == giorno and (domani or dt >= datetime.datetime.now() - datetime.timedelta(hours=1)):
+                voci.append((dt, v["titolo"]))
+        voci.sort()
+    except Exception as e:
+        print("(briefing promemoria:", e, ")")
+        return None
+    if not voci:
+        return None
+    return ("Domani hai " if domani else "Oggi hai ") + str(len(voci)) + (" promemoria: " if len(voci) > 1 else " promemoria: ") + "; ".join(f"{d:%H:%M} {t}" for d, t in voci[:5]) + "."
+
+
+def _scadenze():
+    """Voci delle liste con scadenza oggi o domani, e quante cose ci sono sulla lista della spesa."""
+    try:
+        from agenti import codex
+        d = codex._carica()
+        oggi = datetime.date.today().isoformat()
+        domani = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+        scad, spesa = [], 0
+        for nome, voci in (d.get("liste") or {}).items():
+            for v in voci:
+                if v.get("fatto"):
+                    continue
+                if nome == "spesa":
+                    spesa += 1
+                if v.get("scad") in (oggi, domani):
+                    scad.append(f"{v['testo']} ({'oggi' if v['scad'] == oggi else 'domani'})")
+    except Exception as e:
+        print("(briefing scadenze:", e, ")")
+        return None
+    t = []
+    if scad:
+        t.append("Da fare: " + ", ".join(scad[:5]) + ".")
+    if spesa:
+        t.append(f"Nella lista della spesa hai {spesa} {'voce' if spesa == 1 else 'voci'}.")
+    return " ".join(t) or None
+
+
+def _whatsapp():
+    try:
+        import wa_ponte
+        st = wa_ponte.stato()
+        if st.get("stato") in ("spento", "errore"):
+            return None
+        chats = st.get("chats") or []
+        n = sum(int(c.get("n", 1) or 1) for c in chats)
+    except Exception:
+        return None
+    return f"Hai {n} messaggi WhatsApp da {len(chats)} chat." if n else None
+
+
 def _notizie():
     if base.CONFIG.get("briefing_notizie", True) is False:
         return None
@@ -124,9 +196,10 @@ def _notizie():
 # ---------------- impostazioni di AURORA ----------------
 FILE = base.DATI / "aurora.json"
 _bl = threading.Lock()
-TITOLI = {"meteo": "Meteo", "impegni": "Impegni di oggi", "domani": "Impegni di domani", "posta": "Posta", "notizie": "Notizie", "mercati": "Mercati"}
+TITOLI = {"meteo": "Meteo", "impegni": "Impegni di oggi", "domani": "Impegni di domani", "posta": "Posta", "notizie": "Notizie", "mercati": "Mercati", "promemoria": "Promemoria", "liste": "Liste e scadenze", "whatsapp": "WhatsApp"}
 STANDARD = [{"id": "meteo", "m": True, "s": True}, {"id": "impegni", "m": True, "s": False}, {"id": "domani", "m": False, "s": True},
-            {"id": "posta", "m": True, "s": True}, {"id": "notizie", "m": True, "s": False}, {"id": "mercati", "m": False, "s": True}]
+            {"id": "posta", "m": True, "s": True}, {"id": "notizie", "m": True, "s": False}, {"id": "mercati", "m": False, "s": True},
+            {"id": "promemoria", "m": True, "s": True}, {"id": "liste", "m": True, "s": False}, {"id": "whatsapp", "m": False, "s": False}]
 GIORNI_BR = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
 
 
@@ -253,6 +326,15 @@ def costruisci(genere="mattino"):
                 eventi.emetti("agente", id="chronos")
                 passati = _passati_oggi(l) if sera else 0
                 testo = (f"Oggi hai avuto {passati} impegn{'o' if passati == 1 else 'i'}. " if passati else "") + _impegni(l, True)
+            elif k == "promemoria":
+                eventi.emetti("agente", id="chronos")
+                testo = _promemoria(sera)
+            elif k == "liste":
+                eventi.emetti("agente", id="codex")
+                testo = _scadenze()
+            elif k == "whatsapp":
+                eventi.emetti("agente", id="iris")
+                testo = _whatsapp()
             elif k == "posta":
                 eventi.emetti("agente", id="hermes")
                 testo = _posta()
@@ -295,6 +377,7 @@ def esegui(c=""):
         return "Va bene, ho spento i briefing automatici."
     genere = "sera" if re.search(r"\b(sera|serale|buonasera|buona sera)\b", c) else "mattino"
     eventi.emetti("agente", id="aurora")
+    _attendi_dati()
     b = costruisci(genere)
     eventi.emetti("aurora_briefing", genere=b["genere"], saluto=b["saluto"], sezioni=b["sezioni"], ora=b["ora"])
     return [b["saluto"]] + [x["testo"] for x in b["sezioni"]]
@@ -323,9 +406,10 @@ def programmatore(pronuncia, parla):
                     continue
                 h, m = map(int, o["ora"].split(":"))
                 ritardo = (adesso - adesso.replace(hour=h, minute=m, second=0, microsecond=0)).total_seconds() / 60
-                if 0 <= ritardo <= 90:
+                if 0 <= ritardo <= (240 if o["genere"] == "mattino" else 90):
                     fatti[o["id"]] = oggi
                     FATTI.write_text(json.dumps(fatti), encoding="utf-8")
+                    _attendi_dati()
                     b = costruisci(o["genere"])
                     eventi.emetti("aurora_briefing", genere=b["genere"], saluto=b["saluto"], sezioni=b["sezioni"], ora=b["ora"])
                     eventi.emetti("avviso", titolo="AURORA", testo="Il tuo briefing " + ("della sera" if o["genere"] == "sera" else "del mattino") + " e' pronto.")
@@ -340,6 +424,12 @@ def automatico():
     """Una volta al giorno, al primo avvio del mattino, se attivato in config.json."""
     if not base.CONFIG.get("briefing_automatico"):
         return None
+    try:
+        # se c'e' un orario fisso per il mattino, ci pensa il programmatore: due briefing insieme si sovrapponevano
+        if any(o["attivo"] and o["genere"] == "mattino" for o in config()["orari"]):
+            return None
+    except Exception:
+        pass
     adesso = datetime.datetime.now()
     if not 5 <= adesso.hour < 12:
         return None

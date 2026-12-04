@@ -196,7 +196,31 @@ def _traduci(lingua, testo):
 
 
 # ---------------- instradamento ----------------
+def _prestito_voce(c):
+    """'rata del prestito di 10000 euro in 24 mesi al 5 per cento' -> la rata, detta a voce."""
+    m = re.search(r"(\d[\d.]*(?:,\d+)?)\s*(?:euro|€)?", c)
+    if not m:
+        return None
+    cap = float(m.group(1).replace(".", "").replace(",", "."))
+    d = re.search(r"(\d+(?:[.,]\d+)?)\s*(mesi|mese|anni|anno)", c)
+    if not d:
+        return "In quanti mesi o anni vuoi restituirlo? Per esempio: rata di un prestito di diecimila euro in 24 mesi."
+    durata = float(d.group(1).replace(",", "."))
+    anni = durata / 12 if d.group(2).startswith("mes") else durata
+    tasso = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:%|per cento|percento)", c)
+    tasso = float(tasso.group(1).replace(",", ".")) if tasso else 0.0
+    try:
+        o = conto("prestito", {"x": str(cap), "tasso": str(tasso), "anni": str(anni)})
+    except Exception as e:
+        return str(e)
+    rata = o["righe"][0][1]
+    senza = " senza interessi" if tasso == 0 else f" al {tasso:g} per cento"
+    return f"Per {int(cap)} euro in {d.group(1)} {d.group(2)}{senza}, la rata mensile è {rata}. Il totale restituito è {o['righe'][1][1]}."
+
+
 def _riconosce_base(c):
+    if re.search(r"\b(rata|mutuo|prestito|finanziamento)\b", c) and re.search(r"\d", c):
+        return True
     if re.search(r"\b(traduc\w*|come si dice)\b", c):
         return True
     if re.search(r"\d", c) and re.search(r"\b(quanto fa|quanto fanno|calcola\w*|radice quadrata|per cento|percento|sconto)\b|%", c):
@@ -210,6 +234,8 @@ def _riconosce_base(c):
 
 def _esegui_base(c):
     eventi.emetti("agente", id="babel")
+    if re.search(r"\b(rata|mutuo|prestito|finanziamento)\b", c) and re.search(r"\d", c):
+        return _prestito_voce(c)
     t = _estrai_traduzione(c)
     if t:
         return _traduci(*t)

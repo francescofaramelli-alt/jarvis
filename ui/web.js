@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var JV = window.JV; if (!JV) return; var L = JV.locale;
-  var LS = window.localStorage, D = {"MOTORI": [{"id": "gemini", "nome": "GEMINI", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "pref": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]}, {"id": "openrouter", "nome": "OPENROUTER", "url": "https://openrouter.ai/api/v1", "pref": ["openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"]}, {"id": "cohere", "nome": "COHERE", "url": "https://api.cohere.ai/compatibility/v1", "pref": ["command-a-03-2025", "command-r-plus", "command-r7b"]}], "LINGUE": {"inglese": ["inglese", "en-GB-RyanNeural"], "francese": ["francese", "fr-FR-HenriNeural"], "spagnolo": ["spagnolo", "es-ES-AlvaroNeural"], "tedesco": ["tedesco", "de-DE-ConradNeural"], "portoghese": ["portoghese", "pt-PT-DuarteNeural"], "russo": ["russo", "ru-RU-DmitryNeural"], "giapponese": ["giapponese", "ja-JP-KeitaNeural"], "cinese": ["cinese", "zh-CN-YunxiNeural"], "arabo": ["arabo", "ar-SA-HamedNeural"], "olandese": ["olandese", "nl-NL-MaartenNeural"], "polacco": ["polacco", "pl-PL-MarekNeural"], "greco": ["greco", "el-GR-NestorasNeural"], "turco": ["turco", "tr-TR-AhmetNeural"], "italiano": ["italiano", null], "svedese": ["svedese", "sv-SE-MattiasNeural"], "danese": ["danese", "da-DK-JeppeNeural"], "norvegese": ["norvegese", "nb-NO-FinnNeural"], "finlandese": ["finlandese", "fi-FI-HarriNeural"], "ceco": ["ceco", "cs-CZ-AntoninNeural"], "ungherese": ["ungherese", "hu-HU-TamasNeural"], "rumeno": ["rumeno", "ro-RO-EmilNeural"], "bulgaro": ["bulgaro", "bg-BG-BorislavNeural"], "ucraino": ["ucraino", "uk-UA-OstapNeural"], "coreano": ["coreano", "ko-KR-InJoonNeural"], "hindi": ["hindi", "hi-IN-MadhurNeural"], "vietnamita": ["vietnamita", "vi-VN-NamMinhNeural"], "tailandese": ["tailandese", "th-TH-NiwatNeural"], "indonesiano": ["indonesiano", "id-ID-ArdiNeural"], "ebraico": ["ebraico", "he-IL-AvriNeural"], "croato": ["croato", "hr-HR-SreckoNeural"], "slovacco": ["slovacco", "sk-SK-LukasNeural"], "sloveno": ["sloveno", "sl-SI-RokNeural"], "catalano": ["catalano", "ca-ES-EnricNeural"], "albanese": ["albanese", "sq-AL-IlirNeural"], "serbo": ["serbo", "sr-RS-NicholasNeural"], "latino": ["latino", null]}, "NON_LATINE": ["arabo", "bulgaro", "cinese", "coreano", "ebraico", "giapponese", "greco", "hindi", "russo", "tailandese", "ucraino"], "CITTA": [["Roma", "Europe/Rome"], ["Londra", "Europe/London"], ["Parigi", "Europe/Paris"], ["Berlino", "Europe/Berlin"], ["Madrid", "Europe/Madrid"], ["Atene", "Europe/Athens"], ["Istanbul", "Europe/Istanbul"], ["Mosca", "Europe/Moscow"], ["Il Cairo", "Africa/Cairo"], ["Johannesburg", "Africa/Johannesburg"], ["Dubai", "Asia/Dubai"], ["Nuova Delhi", "Asia/Kolkata"], ["Bangkok", "Asia/Bangkok"], ["Pechino", "Asia/Shanghai"], ["Tokyo", "Asia/Tokyo"], ["Seul", "Asia/Seoul"], ["Sydney", "Australia/Sydney"], ["Auckland", "Pacific/Auckland"], ["Honolulu", "Pacific/Honolulu"], ["Los Angeles", "America/Los_Angeles"], ["Denver", "America/Denver"], ["Chicago", "America/Chicago"], ["New York", "America/New_York"], ["Toronto", "America/Toronto"], ["Città del Messico", "America/Mexico_City"], ["San Paolo", "America/Sao_Paulo"], ["Buenos Aires", "America/Argentina/Buenos_Aires"]], "FRASI": {"Saluti e cortesia": ["Buongiorno", "Buonasera", "Grazie mille", "Prego", "Scusi, mi può aiutare?", "Non parlo bene la lingua", "Parla più lentamente, per favore", "Non ho capito"], "Ristorante": ["Un tavolo per due, per favore", "Posso avere il menu?", "Sono allergico alle noci", "Cosa mi consiglia?", "Il conto, per favore", "Un bicchiere d'acqua, per favore", "È vegetariano?", "Era tutto buonissimo"], "Albergo": ["Ho una prenotazione a nome mio", "A che ora è la colazione?", "Posso avere un'altra coperta?", "Il wifi non funziona", "A che ora devo lasciare la camera?", "Può chiamarmi un taxi?", "Posso lasciare i bagagli?", "Dov'è l'ascensore?"], "Trasporti": ["Dov'è la stazione?", "Quanto costa il biglietto?", "A che ora parte il prossimo treno?", "Mi può portare a questo indirizzo?", "Dov'è la fermata dell'autobus?", "Ho perso il treno", "Dov'è il bagno?", "Quanto dista da qui?"], "Emergenze": ["Aiuto!", "Chiami un'ambulanza, per favore", "Ho bisogno di un medico", "Chiami la polizia", "Ho perso il passaporto", "Mi hanno rubato la borsa", "Dov'è l'ospedale più vicino?", "Mi sento male"], "Shopping": ["Quanto costa?", "È troppo caro", "Posso pagare con la carta?", "Avete una taglia più grande?", "Posso provarlo?", "Posso avere lo scontrino?", "Lo prendo", "Sto solo guardando, grazie"]}, "STANDARD": {"mercati": [["FTSEMIB.MI", "FTSE MIB"], ["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"], ["^DJI", "Dow Jones"], ["^GDAXI", "DAX"], ["GC=F", "Oro"], ["SI=F", "Argento"], ["BZ=F", "Petrolio Brent"], ["TTF=F", "Gas"]], "cripto": [["BTC-EUR", "Bitcoin"], ["ETH-EUR", "Ethereum"], ["SOL-EUR", "Solana"], ["XRP-EUR", "Ripple"], ["DOGE-EUR", "Dogecoin"], ["LTC-EUR", "Litecoin"], ["ADA-EUR", "Cardano"]], "cambi": [["EURUSD=X", "Euro / Dollaro USA"], ["EURGBP=X", "Euro / Sterlina"], ["EURCHF=X", "Euro / Franco svizzero"], ["EURJPY=X", "Euro / Yen"], ["EURCNY=X", "Euro / Yuan"], ["EURCAD=X", "Euro / Dollaro canadese"], ["EURAUD=X", "Euro / Dollaro australiano"], ["EURTRY=X", "Euro / Lira turca"]]}, "TEMI": {"principali": null, "italia": "NATION", "mondo": "WORLD", "economia": "BUSINESS", "tecnologia": "TECHNOLOGY", "sport": "SPORTS", "scienza": "SCIENCE", "salute": "HEALTH", "spettacolo": "ENTERTAINMENT", "umbria": "q:Umbria"}, "PERIODI": {"1G": ["1d", "5m"], "1S": ["5d", "30m"], "1M": ["1mo", "1d"], "3M": ["3mo", "1d"], "6M": ["6mo", "1d"], "1A": ["1y", "1d"], "5A": ["5y", "1wk"], "MAX": ["max", "1mo"]}, "CATEGORIE": {"farmacia": ["amenity\"=\"pharmacy", "Farmacie"], "ristorante": ["amenity\"=\"restaurant", "Ristoranti"], "bar": ["amenity\"~\"cafe|bar|pub", "Bar e caffè"], "bancomat": ["amenity\"=\"atm", "Bancomat"], "supermercato": ["shop\"=\"supermarket", "Supermercati"], "benzina": ["amenity\"=\"fuel", "Distributori"], "ospedale": ["amenity\"~\"hospital|clinic", "Ospedali e cliniche"], "parcheggio": ["amenity\"=\"parking", "Parcheggi"], "ricarica": ["amenity\"=\"charging_station", "Colonnine di ricarica"], "hotel": ["tourism\"~\"hotel|guest_house|hostel", "Hotel e B&B"], "pizzeria": ["cuisine\"=\"pizza", "Pizzerie"], "posta": ["amenity\"=\"post_office", "Uffici postali"]}, "NOMI_NOM": {"farmacia": "pharmacy", "ristorante": "restaurant", "bar": "cafe", "bancomat": "atm", "supermercato": "supermarket", "benzina": "fuel", "ospedale": "hospital", "parcheggio": "parking", "ricarica": "charging station", "hotel": "hotel", "pizzeria": "pizzeria", "posta": "post office"}, "GECKO": {"BTC-EUR": "bitcoin", "ETH-EUR": "ethereum", "SOL-EUR": "solana", "XRP-EUR": "ripple", "DOGE-EUR": "dogecoin", "LTC-EUR": "litecoin", "ADA-EUR": "cardano"}};
+  var LS = window.localStorage, D = {"MOTORI": [{"id": "gemini", "nome": "GEMINI", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "pref": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]}, {"id": "openrouter", "nome": "OPENROUTER", "url": "https://openrouter.ai/api/v1", "pref": ["openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"]}, {"id": "cohere", "nome": "COHERE", "url": "https://api.cohere.ai/compatibility/v1", "pref": ["command-a-03-2025", "command-r-plus", "command-r7b"]}, {"id": "groq", "nome": "GROQ", "url": "https://api.groq.com/openai/v1", "pref": ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]}, {"id": "mistral", "nome": "MISTRAL", "url": "https://api.mistral.ai/v1", "pref": ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest"]}], "LINGUE": {"inglese": ["inglese", "en-GB-RyanNeural"], "francese": ["francese", "fr-FR-HenriNeural"], "spagnolo": ["spagnolo", "es-ES-AlvaroNeural"], "tedesco": ["tedesco", "de-DE-ConradNeural"], "portoghese": ["portoghese", "pt-PT-DuarteNeural"], "russo": ["russo", "ru-RU-DmitryNeural"], "giapponese": ["giapponese", "ja-JP-KeitaNeural"], "cinese": ["cinese", "zh-CN-YunxiNeural"], "arabo": ["arabo", "ar-SA-HamedNeural"], "olandese": ["olandese", "nl-NL-MaartenNeural"], "polacco": ["polacco", "pl-PL-MarekNeural"], "greco": ["greco", "el-GR-NestorasNeural"], "turco": ["turco", "tr-TR-AhmetNeural"], "italiano": ["italiano", null], "svedese": ["svedese", "sv-SE-MattiasNeural"], "danese": ["danese", "da-DK-JeppeNeural"], "norvegese": ["norvegese", "nb-NO-FinnNeural"], "finlandese": ["finlandese", "fi-FI-HarriNeural"], "ceco": ["ceco", "cs-CZ-AntoninNeural"], "ungherese": ["ungherese", "hu-HU-TamasNeural"], "rumeno": ["rumeno", "ro-RO-EmilNeural"], "bulgaro": ["bulgaro", "bg-BG-BorislavNeural"], "ucraino": ["ucraino", "uk-UA-OstapNeural"], "coreano": ["coreano", "ko-KR-InJoonNeural"], "hindi": ["hindi", "hi-IN-MadhurNeural"], "vietnamita": ["vietnamita", "vi-VN-NamMinhNeural"], "tailandese": ["tailandese", "th-TH-NiwatNeural"], "indonesiano": ["indonesiano", "id-ID-ArdiNeural"], "ebraico": ["ebraico", "he-IL-AvriNeural"], "croato": ["croato", "hr-HR-SreckoNeural"], "slovacco": ["slovacco", "sk-SK-LukasNeural"], "sloveno": ["sloveno", "sl-SI-RokNeural"], "catalano": ["catalano", "ca-ES-EnricNeural"], "albanese": ["albanese", "sq-AL-IlirNeural"], "serbo": ["serbo", "sr-RS-NicholasNeural"], "latino": ["latino", null]}, "NON_LATINE": ["arabo", "bulgaro", "cinese", "coreano", "ebraico", "giapponese", "greco", "hindi", "russo", "tailandese", "ucraino"], "CITTA": [["Roma", "Europe/Rome"], ["Londra", "Europe/London"], ["Parigi", "Europe/Paris"], ["Berlino", "Europe/Berlin"], ["Madrid", "Europe/Madrid"], ["Atene", "Europe/Athens"], ["Istanbul", "Europe/Istanbul"], ["Mosca", "Europe/Moscow"], ["Il Cairo", "Africa/Cairo"], ["Johannesburg", "Africa/Johannesburg"], ["Dubai", "Asia/Dubai"], ["Nuova Delhi", "Asia/Kolkata"], ["Bangkok", "Asia/Bangkok"], ["Pechino", "Asia/Shanghai"], ["Tokyo", "Asia/Tokyo"], ["Seul", "Asia/Seoul"], ["Sydney", "Australia/Sydney"], ["Auckland", "Pacific/Auckland"], ["Honolulu", "Pacific/Honolulu"], ["Los Angeles", "America/Los_Angeles"], ["Denver", "America/Denver"], ["Chicago", "America/Chicago"], ["New York", "America/New_York"], ["Toronto", "America/Toronto"], ["Città del Messico", "America/Mexico_City"], ["San Paolo", "America/Sao_Paulo"], ["Buenos Aires", "America/Argentina/Buenos_Aires"]], "FRASI": {"Saluti e cortesia": ["Buongiorno", "Buonasera", "Grazie mille", "Prego", "Scusi, mi può aiutare?", "Non parlo bene la lingua", "Parla più lentamente, per favore", "Non ho capito"], "Ristorante": ["Un tavolo per due, per favore", "Posso avere il menu?", "Sono allergico alle noci", "Cosa mi consiglia?", "Il conto, per favore", "Un bicchiere d'acqua, per favore", "È vegetariano?", "Era tutto buonissimo"], "Albergo": ["Ho una prenotazione a nome mio", "A che ora è la colazione?", "Posso avere un'altra coperta?", "Il wifi non funziona", "A che ora devo lasciare la camera?", "Può chiamarmi un taxi?", "Posso lasciare i bagagli?", "Dov'è l'ascensore?"], "Trasporti": ["Dov'è la stazione?", "Quanto costa il biglietto?", "A che ora parte il prossimo treno?", "Mi può portare a questo indirizzo?", "Dov'è la fermata dell'autobus?", "Ho perso il treno", "Dov'è il bagno?", "Quanto dista da qui?"], "Emergenze": ["Aiuto!", "Chiami un'ambulanza, per favore", "Ho bisogno di un medico", "Chiami la polizia", "Ho perso il passaporto", "Mi hanno rubato la borsa", "Dov'è l'ospedale più vicino?", "Mi sento male"], "Shopping": ["Quanto costa?", "È troppo caro", "Posso pagare con la carta?", "Avete una taglia più grande?", "Posso provarlo?", "Posso avere lo scontrino?", "Lo prendo", "Sto solo guardando, grazie"]}, "STANDARD": {"mercati": [["FTSEMIB.MI", "FTSE MIB"], ["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"], ["^DJI", "Dow Jones"], ["^GDAXI", "DAX"], ["GC=F", "Oro"], ["SI=F", "Argento"], ["BZ=F", "Petrolio Brent"], ["TTF=F", "Gas"]], "cripto": [["BTC-EUR", "Bitcoin"], ["ETH-EUR", "Ethereum"], ["SOL-EUR", "Solana"], ["XRP-EUR", "Ripple"], ["DOGE-EUR", "Dogecoin"], ["LTC-EUR", "Litecoin"], ["ADA-EUR", "Cardano"]], "cambi": [["EURUSD=X", "Euro / Dollaro USA"], ["EURGBP=X", "Euro / Sterlina"], ["EURCHF=X", "Euro / Franco svizzero"], ["EURJPY=X", "Euro / Yen"], ["EURCNY=X", "Euro / Yuan"], ["EURCAD=X", "Euro / Dollaro canadese"], ["EURAUD=X", "Euro / Dollaro australiano"], ["EURTRY=X", "Euro / Lira turca"]]}, "TEMI": {"principali": null, "italia": "NATION", "mondo": "WORLD", "economia": "BUSINESS", "tecnologia": "TECHNOLOGY", "sport": "SPORTS", "scienza": "SCIENCE", "salute": "HEALTH", "spettacolo": "ENTERTAINMENT", "umbria": "q:Umbria"}, "PERIODI": {"1G": ["1d", "5m"], "1S": ["5d", "30m"], "1M": ["1mo", "1d"], "3M": ["3mo", "1d"], "6M": ["6mo", "1d"], "1A": ["1y", "1d"], "5A": ["5y", "1wk"], "MAX": ["max", "1mo"]}, "CATEGORIE": {"farmacia": ["amenity\"=\"pharmacy", "Farmacie"], "ristorante": ["amenity\"=\"restaurant", "Ristoranti"], "bar": ["amenity\"~\"cafe|bar|pub", "Bar e caffè"], "bancomat": ["amenity\"=\"atm", "Bancomat"], "supermercato": ["shop\"=\"supermarket", "Supermercati"], "benzina": ["amenity\"=\"fuel", "Distributori"], "ospedale": ["amenity\"~\"hospital|clinic", "Ospedali e cliniche"], "parcheggio": ["amenity\"=\"parking", "Parcheggi"], "ricarica": ["amenity\"=\"charging_station", "Colonnine di ricarica"], "hotel": ["tourism\"~\"hotel|guest_house|hostel", "Hotel e B&B"], "pizzeria": ["cuisine\"=\"pizza", "Pizzerie"], "posta": ["amenity\"=\"post_office", "Uffici postali"]}, "NOMI_NOM": {"farmacia": "pharmacy", "ristorante": "restaurant", "bar": "cafe", "bancomat": "atm", "supermercato": "supermarket", "benzina": "fuel", "ospedale": "hospital", "parcheggio": "parking", "ricarica": "charging station", "hotel": "hotel", "pizzeria": "pizzeria", "posta": "post office"}, "GECKO": {"BTC-EUR": "bitcoin", "ETH-EUR": "ethereum", "SOL-EUR": "solana", "XRP-EUR": "ripple", "DOGE-EUR": "dogecoin", "LTC-EUR": "litecoin", "ADA-EUR": "cardano"}};
   function leggi(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function scrivi(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function ok(r) { return Promise.resolve({ok: true, r: r}); }
@@ -341,9 +341,16 @@
   function di(t) { if (window.jarvisEvento) try { window.jarvisEvento({tipo: "jarvis", testo: t}); } catch (e) {} }
   var SOLO_PC = /\b(calendario|agenda|appuntament|evento|mail|posta|volume|spegni|riavvia|computer|apri |chiudi |screenshot|whatsapp|ricordami|sveglia)/i;
   function gradi(n) { return Math.round(n) + " gradi"; }
+  var NON_C = "(?:domani|dopodomani|oggi|stasera|stanotte|adesso|ora|qui|qua|casa|settimana|weekend|fine|luned|marted|mercoled|gioved|venerd|sabato|domenica|prossim|di|a|in|per|che|come|com|e|il|la|lo|le|un|una|mi|dimmi|dammi|dai|fammi|fa|fara|sara|tempo|meteo|previsioni|jarvis|hey|ehi|ok)";
+  function cittaDa(l) {
+    var mb = new RegExp("\\b(?:meteo|previsioni|tempo fa|tempo)\\s+(?:di\\s+|a\\s+|per\\s+|in\\s+)?((?!" + NON_C + "\\b)[a-z\u00e0-\u00f9']{3,}(?:\\s+(?!" + NON_C + "\\b)[a-z\u00e0-\u00f9']{3,})?)").exec(l);
+    if (mb) return mb[1].replace(/^(la|le|il|lo)\s+/, "").trim();
+    var m = /\b(?:a|ad|in|per|di)\s+((?:(?:la|le|il|lo)\s+)?(?!domani|dopodomani|oggi|stasera|stanotte|casa|me\b|noi|questo|questa|settimana|weekend|fine\b|luned|marted|mercoled|gioved|venerd|sabato|domenica)[a-z\u00e0-\u00f9']{3,}(?:\s+(?!domani|dopodomani|oggi|stasera|stanotte|che\b|come\b|se\b)[a-z\u00e0-\u00f9']{3,})?)/.exec(l);
+    return m ? m[1].replace(/^(la|le|il|lo)\s+/, "").trim() : "";
+  }
   function risposta(t) {
     var l = t.toLowerCase();
-    if (/\bmeteo|che tempo|piove|temperatura/.test(l)) return L.tel_meteo().then(function (r) { if (!r.ok) return r.msg; var m = r.r, g = m.giorni[/domani/.test(l) ? 1 : 0]; return /domani/.test(l) ? "Domani a " + m.luogo + ": tra " + gradi(g.min) + " e " + gradi(g.max) + ", " + g.desc + "." : "A " + m.luogo + " ci sono " + gradi(m.ora.temp) + ", " + m.ora.desc + ". Oggi tra " + gradi(g.min) + " e " + gradi(g.max) + "."; });
+    if (/\bmeteo|che tempo|piove|temperatura/.test(l)) return L.tel_meteo(cittaDa(l)).then(function (r) { if (!r.ok) return r.msg; var m = r.r, g = m.giorni[/domani/.test(l) ? 1 : 0]; return /domani/.test(l) ? "Domani a " + m.luogo + ": tra " + gradi(g.min) + " e " + gradi(g.max) + ", " + g.desc + "." : "A " + m.luogo + " ci sono " + gradi(m.ora.temp) + ", " + m.ora.desc + ". Oggi tra " + gradi(g.min) + " e " + gradi(g.max) + "."; });
     if (/\bnotizie|titoli|ultime news/.test(l)) return aNotizie(l.replace(/.*notizie (su|di|sul|sulla)\s+/, "").replace(/.*notizie.*/, "principali"), 5).then(function (n) { return "Dalle notizie: " + n.map(function (y) { return y.titolo.replace(/\.$/, "") + "."; }).join(" "); });
     if (/\b(borsa|mercati|ftse|nasdaq|s&p|bitcoin|ethereum|oro|petrolio|cripto)/.test(l)) { var g = /bitcoin|ethereum|cripto/.test(l) ? "cripto" : "mercati"; return gruppo(D.STANDARD[g]).then(function (q) { q = q.filter(function (x) { return !x.errore; }); if (!q.length) return "Non riesco a leggere i mercati adesso."; return q.slice(0, 5).map(function (x) { return x.nome + ": " + (Math.round(x.prezzo * 100) / 100).toString().replace(".", ",") + " " + (x.valuta || "") + ", " + (x.var >= 0 ? "+" : "") + x.var.toFixed(1).replace(".", ",") + "%."; }).join(" "); }); }
     var m = /^(cerca|ricerca|cercami|chi è|chi e'|cos'è|cos'e'|che cos'è)\s+(.+)/.exec(l);
@@ -452,7 +459,7 @@
       out.sort(function (x, y) { return x.inizio < y.inizio ? -1 : 1; }); return out;
     }
     function urls() { var u = leggi("jv_ic", []); return Array.isArray(u) ? u : []; }
-    function unisci(g) { var pc = leggi("jv_imp", []).filter(function (x) { return x.fonte !== "Google"; }); return pc.concat(g).sort(function (x, y) { return x.inizio < y.inizio ? -1 : 1; }); }
+    function unisci(g) { var pc = (function () { var a = leggi("jv_imp", []); return Array.isArray(a) ? a : []; })().filter(function (x) { return x.fonte !== "Google"; }); return pc.concat(g).sort(function (x, y) { return x.inizio < y.inizio ? -1 : 1; }); }
     function mostra(l) { if (!window.jarvisEvento) return false; try { window.jarvisEvento({tipo: "impegni", calendario: l, elenco: l, fonti: {Google: "ok"}, locale: 1}); } catch (e) {} return true; }
     var occ = false;
     function aggiorna(forza) {
@@ -468,6 +475,11 @@
   })();
   JV.suImpegni = function (d) { try { if (d && !d.locale && d.calendario) scrivi("jv_imp", d.calendario); } catch (e) {} };
   L.agenda_dati = function () { var d = leggi("jv_agd", null) || {promemoria: [], anticipo: 10, outlook: false, conflitti: [], carico: {}, avvisi_conflitti: true}; return Promise.resolve({ok: true, dati: d}); };
+  L.agenda_aggiungi = function (testo, outlook) {
+    testo = String(testo || "").trim().slice(0, 300); if (!testo) return ko("Scrivi cosa e quando.");
+    JV.accoda("agenda_aggiungi", [testo, !!outlook]); var d = leggi("jv_agd", null) || {promemoria: [], anticipo: 10, outlook: false, conflitti: [], carico: {}, avvisi_conflitti: true};
+    return Promise.resolve({ok: true, msg: "Segnato: lo aggiungo all'agenda appena il PC e' acceso.", dati: d});
+  };
   JV.salvaAgenda = function (r) { if (r && r.dati) scrivi("jv_agd", r.dati); };
   window.JVcal = CAL;
   (function () {
@@ -548,5 +560,123 @@
     ["atlas_listino_aggiungi", "atlas_listino_togli"].forEach(function (n) { var f = L[n]; if (!f) return; L[n] = function () { Object.keys(mem).forEach(function (k) { if (k.indexOf("atlas_listino|") === 0) delete mem[k]; }); salva(); return f.apply(null, arguments); }; });
     JV.vivi = function () { Object.keys(TTL).forEach(avvolgi); };
     setTimeout(function () { JV.vivi(); if (!(JV.online || ponte())) return; try { if (L.atlas_notizie) L.atlas_notizie("principali"); if (L.atlas_listino) L.atlas_listino(); if (L.tel_meteo) L.tel_meteo(); } catch (e) {} }, 4000);
+  })();
+
+  /* ================= NEXUS: memoria e personalita' anche a PC spento (le modifiche partono quando il PC torna) ================= */
+  (function () {
+    function cl(n, d) { var r = leggi("jv_cl_" + n, null); return r && r.ok ? r : {ok: true, r: d}; }
+    function salvaCl(n, r) { scrivi("jv_cl_" + n, r); try { var m = leggi("jv_mem", {p: "", s: ""}); if (n === "nexus_fatti" && Array.isArray(r.r)) { m.p = r.r.join(" "); scrivi("jv_mem", m); } } catch (e) {} }
+    function copia() { if (!JV.online) return; try { var a = window.pywebview && window.pywebview.api; if (a && !JV.sempre.nexus_fatti) { a.nexus_fatti(); a.nexus_pers(); a.nexus_recenti(); } } catch (e) {} }
+    JV.ganci.push(copia); setTimeout(copia, 6000);
+    L.nexus_fatti = function () { return Promise.resolve(cl("nexus_fatti", [])); };
+    L.nexus_recenti = function () { return Promise.resolve(cl("nexus_recenti", [])); };
+    L.nexus_storia = function (q) { var r = cl("nexus_recenti", []); q = String(q || "").toLowerCase().trim(); var l = Array.isArray(r.r) ? r.r : []; if (q) l = l.filter(function (x) { return JSON.stringify(x).toLowerCase().indexOf(q) > -1; }); return Promise.resolve({ok: true, r: l}); };
+    L.nexus_esporta = function () { return ko("Per esportare la cronologia serve il PC acceso."); };
+    L.nexus_cancella = function () { return ko("Per cancellare la cronologia serve il PC acceso."); };
+    L.nexus_pers = function () { var r = cl("nexus_pers", null); return Promise.resolve(r.r ? r : {ok: false, msg: "Apri prima Jarvis con il PC acceso: serve una volta per copiare la personalita'."}); };
+    L.nexus_fatto_aggiungi = function (t) { t = String(t || "").trim().slice(0, 300); if (!t) return ko("Scrivi un fatto."); var r = cl("nexus_fatti", []); r.r = (r.r || []).concat([t]); salvaCl("nexus_fatti", r); JV.accoda("nexus_fatto_aggiungi", [t]); return Promise.resolve({ok: true, r: t}); };
+    L.nexus_fatto_modifica = function (i, t) { var r = cl("nexus_fatti", []); i = parseInt(i, 10); if (!(i >= 0 && i < r.r.length)) return ko("Voce non trovata."); r.r[i] = String(t || "").slice(0, 300); salvaCl("nexus_fatti", r); JV.accoda("nexus_fatto_modifica", [i, String(t || "").slice(0, 300)]); return Promise.resolve({ok: true, r: true}); };
+    L.nexus_fatto_togli = function (i) { var r = cl("nexus_fatti", []); i = parseInt(i, 10); if (!(i >= 0 && i < r.r.length)) return ko("Voce non trovata."); r.r.splice(i, 1); salvaCl("nexus_fatti", r); JV.accoda("nexus_fatto_togli", [i]); return Promise.resolve({ok: true, r: true}); };
+    L.nexus_pers_salva = function (tono, lung, chiamami, extra, impara) {
+      var r = cl("nexus_pers", null); if (!r.r) return ko("Apri prima Jarvis con il PC acceso."); var p = r.r.p || (r.r.p = {});
+      p.tono = tono; p.lunghezza = lung; p.chiamami = chiamami; p.extra = extra; p.impara = impara === "no" ? "no" : "si"; scrivi("jv_cl_nexus_pers", r); JV.accoda("nexus_pers_salva", [tono, lung, chiamami, extra, impara || "si"]); return Promise.resolve({ok: true, r: p});
+    };
+  })();
+
+  /* ================= IMPOSTAZIONI sul telefono: si salvano qui e partono al PC appena e' acceso ================= */
+  (function () {
+    function mescola() {
+      var b = leggi("jv_set", {}), o = leggi("jv_set_loc", {}), r = Object.assign({}, b, o), k = chiavi();
+      r.chiavi = Object.assign({}, b.chiavi || {}); Object.keys(k).forEach(function (x) { if (k[x]) r.chiavi[x] = true; });
+      if (!r.nome && memoria().s) { var m = /Chiama l'utente ([^.]+)\./.exec(memoria().s); if (m) r.nome = m[1]; }
+      return r;
+    }
+    L.impostazioni_leggi = function () { return Promise.resolve(mescola()); };
+    L.impostazioni_salva = function (d) {
+      d = d || {}; var o = leggi("jv_set_loc", {}), k = chiavi(), cambiato = false;
+      Object.keys(d).forEach(function (n) {
+        if (n === "chiavi") { Object.keys(d.chiavi || {}).forEach(function (x) { var v = String(d.chiavi[x] || "").trim(); if (v && v.indexOf(" ") < 0 && v.length < 300) { k[x] = v; cambiato = true; } }); }
+        else if (n === "proxy_chiave" || n === "google_ical") { if (String(d[n] || "").trim()) o[n] = d[n]; }
+        else o[n] = d[n];
+      });
+      if (cambiato) scrivi("jv_k", k);
+      scrivi("jv_set_loc", o); if (JV.accoda) JV.accoda("impostazioni_salva", [d]);
+      return Promise.resolve(mescola());
+    };
+  })();
+
+  /* ================= AURORA: previsioni e contenuti dal telefono ================= */
+  (function () {
+    function pos() { return window.JVstrumenti ? window.JVstrumenti.posizione() : Promise.resolve(null); }
+    L.aurora_previsioni = function () {
+      var imp = mescola2(), citta = imp.citta;
+      function da(lat, lon, nome) {
+        var u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&timezone=auto&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max";
+        return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+          var d = j.daily, nomi = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"], g = [];
+          var W = {0: "Sereno", 1: "Prevalentemente sereno", 2: "Parzialmente nuvoloso", 3: "Coperto", 45: "Nebbia", 48: "Nebbia", 51: "Pioviggine", 53: "Pioviggine", 55: "Pioviggine", 61: "Pioggia leggera", 63: "Pioggia", 65: "Pioggia forte", 71: "Neve leggera", 73: "Neve", 75: "Neve forte", 80: "Rovesci", 81: "Rovesci", 82: "Rovesci violenti", 95: "Temporale", 96: "Temporale", 99: "Temporale"};
+          for (var i = 0; i < d.time.length; i++) { var dt = new Date(d.time[i] + "T12:00"); g.push({data: d.time[i], giorno: i === 0 ? "Oggi" : i === 1 ? "Domani" : nomi[dt.getDay()] + " " + dt.getDate(), desc: W[d.weather_code[i]] || "Variabile", codice: d.weather_code[i], tmax: Math.round(d.temperature_2m_max[i]), tmin: Math.round(d.temperature_2m_min[i]), pioggia: d.precipitation_probability_max[i] || 0, vento: Math.round(d.wind_speed_10m_max[i])}); }
+          var r = {citta: nome || "", giorni: g}; scrivi("jv_prev", r); return r;
+        });
+      }
+      function dalGps() { return pos().then(function (p) { if (!p) throw new Error("nessuna posizione"); return da(p.lat, p.lon, "la tua posizione"); }); }
+      var primo = citta ? fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name=" + encodeURIComponent(citta)).then(function (r) { return r.json(); }).then(function (j) { var x = (j.results || [])[0]; if (!x) throw new Error("citta"); return da(x.latitude, x.longitude, x.name); }) : dalGps();
+      return primo.catch(function () { return dalGps(); }).catch(function () { var c = leggi("jv_prev", null); if (c) return c; throw new Error("Il meteo richiede internet."); });
+    };
+    function mescola2() { return Object.assign({}, leggi("jv_set", {}), leggi("jv_set_loc", {})); }
+    L.aurora_config = function () { return Promise.resolve(leggi("jv_aur_cfg", null) || {sezioni: [{id: "meteo", m: true, s: true}, {id: "notizie", m: true, s: false}, {id: "mercati", m: false, s: true}], orari: [], notizie_n: 3}); };
+    L.aurora_config_salva = function (c) { scrivi("jv_aur_cfg", c); if (JV.accoda) JV.accoda("aurora_config_salva", [c]); return Promise.resolve(c); };
+  })();
+
+  /* ================= BABEL: interprete a voce (usa il microfono e la voce del telefono) ================= */
+  (function () {
+    var st = leggi("jv_interp", {attivo: false, lingua: "inglese"});
+    JV.interprete = st;
+    L.babel_interprete_stato = function () { return ok({attivo: !!st.attivo, lingua: st.lingua}); };
+    L.babel_interprete_avvia = function (lingua) {
+      lingua = String(lingua || "inglese").toLowerCase(); if (!D.LINGUE[lingua] || lingua === "italiano") return ko("Scegli una lingua diversa dall'italiano.");
+      st.attivo = true; st.lingua = lingua; scrivi("jv_interp", st);
+      if (window.JVvoce && window.JVvoce.avviaAscolto) window.JVvoce.avviaAscolto();
+      return ok({attivo: true, lingua: lingua});
+    };
+    L.babel_interprete_ferma = function () { st.attivo = false; scrivi("jv_interp", st); return ok({attivo: false, lingua: st.lingua}); };
+    /* chiamata dal microfono: traduce la frase e la dice nella lingua scelta */
+    JV.interpreta = function (frase) {
+      return bTraduci(frase, st.lingua, "italiano").then(function (r) {
+        var x = r.tradotto || ""; di(frase + " → " + x);
+        if (window.JVvoce && x) window.JVvoce.diIn(x, (r.voce || "").replace(/-[A-Za-z]+Neural$/, ""));
+      }, function (e) { di((e && e.message) || "Non riesco a tradurre adesso."); });
+    };
+  })();
+
+  /* ================= IRIS, HERMES: l'ultima copia salvata quando il PC e' spento ================= */
+  ["iris_stato", "iris_chat", "iris_storia", "hermes_inviate"].forEach(function (n) {
+    L[n] = function () { return Promise.resolve(leggi("jv_cl_" + n, {ok: false, msg: "Questi dati arrivano dal PC: li salvo sul telefono la prossima volta che Jarvis e' acceso."})); };
+  });
+
+  /* ================= AGENDA e NOTE: gesti e riassunti anche a PC spento ================= */
+  (function () {
+    function agd() { return leggi("jv_agd", null) || {promemoria: [], anticipo: 10, outlook: false, conflitti: [], carico: {}, avvisi_conflitti: true}; }
+    function mod(id, f, nome, args) {
+      var d = agd(), l = d.promemoria || [], tr = false;
+      d.promemoria = f(l, function () { tr = true; }); if (!tr) return ko("Promemoria non trovato.");
+      scrivi("jv_agd", d); if (JV.accoda) JV.accoda(nome, args); return Promise.resolve({ok: true, dati: d});
+    }
+    L.agenda_completa = function (id) { return mod(id, function (l, t) { l.forEach(function (v) { if (v.id === id) { v.fatto = true; t(); } }); return l; }, "agenda_completa", [id]); };
+    L.agenda_elimina = function (id) { return mod(id, function (l, t) { return l.filter(function (v) { if (v.id === id) { t(); return false; } return true; }); }, "agenda_elimina", [id]); };
+    L.agenda_posticipa = function (id, min) {
+      min = parseInt(min, 10) || 10;
+      return mod(id, function (l, t) { l.forEach(function (v) { if (v.id === id) { var d = new Date(Date.now() + min * 60000), p = function (n) { return (n < 10 ? "0" : "") + n; };
+        v.quando = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":00"; v.avvisato = false; t(); } }); return l; }, "agenda_posticipa", [id, min]);
+    };
+    L.codex_ai_riassumi = function (id) {
+      if (!haAI()) return ko("Sul telefono mancano le chiavi dell'intelligenza: in Impostazioni premi \"Copia le chiavi dal PC\".");
+      return L.codex_dati().then(function (r) {
+        var d = r && r.r ? r.r : r, n = ((d && d.note) || []).filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!n) return {ok: false, msg: "Nota non trovata."};
+        return chiedi([{role: "system", content: "Riassumi in italiano la nota seguente in 2-4 frasi o punti brevi. Usa solo cio' che c'e' scritto."}, {role: "user", content: lim((n.titolo || "") + "\n" + (n.testo || ""), 6000)}], 400, false)
+          .then(function (t) { return t ? {ok: true, r: String(t).replace(/[*#`]/g, "").trim()} : {ok: false, msg: "Nessuna intelligenza disponibile adesso."}; });
+      });
+    };
   })();
 })();

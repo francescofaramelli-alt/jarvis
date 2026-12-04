@@ -405,7 +405,7 @@ def _voci(testo):
 
 
 def riconosce(c):
-    return re.search(r"\b(lista|liste|nota|note|appunto|appunti|devo comprare|da fare|ho comprato|annota|appunta)\b", c) is not None \
+    return re.search(r"\b(lista|liste|nota|note|appunto|appunti|devo comprare|da fare|ho comprato|annota|appunta|spesa|spunta|depenna)\b", c) is not None \
         and not re.search(r"\b(file|documento|word|excel|mail|email)\b", c)
 
 
@@ -455,11 +455,11 @@ def esegui(c):
     if m:
         svuota(lista)
         return f"Ho svuotato la lista {lista}."
-    m = re.search(r"(?:ho comprato|ho preso|ho fatto|ho finito)\s+(.+)", c)
+    m = re.search(r"(?:ho comprato|ho preso|ho fatto|ho finito|spunta|depenna)\s+(.+)", c) if not re.search(r"\b(dalla|dal|dalle)\b", c) else None
     if m:
         tot = sum(segna_fatte(lista, v) for v in _voci(m.group(1)))
         return "Segnato come fatto." if tot else "Non l'ho trovato nella lista."
-    m = re.search(r"(?:togli|rimuovi|cancella|elimina|depenna)\s+(.+?)\s+(?:dalla|dal|da)\s+(?:la\s+)?(?:lista|elenco)", c) \
+    m = re.search(r"(?:togli|rimuovi|cancella|elimina|depenna|spunta)\s+(.+?)\s+(?:dalla|dal|da)\s+(?:la\s+)?(?:lista|elenco|spesa)", c) \
         or re.search(r"(?:togli|rimuovi|cancella|elimina|depenna)\s+(.+?)\s+dalle cose da fare", c)
     if m:
         tot = sum(segna_fatte(lista, v) for v in _voci(m.group(1)))

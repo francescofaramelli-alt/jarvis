@@ -103,19 +103,23 @@
       navigator.geolocation.getCurrentPosition(function (p) { var o = {lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now()}; scrivi("jv_pos", o); fine(o); }, function () { fine(null); }, {timeout: 8000, maximumAge: 600000});
     });
   }
-  L.tel_meteo = function () {
-    return posizione().then(function (p) {
+  function cercaCitta(nome) {
+    return fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name=" + encodeURIComponent(nome)).then(function (r) { return r.json(); }).then(function (j) {
+      var x = (j.results || [])[0]; return x ? {lat: x.latitude, lon: x.longitude, nome: x.name} : null; });
+  }
+  L.tel_meteo = function (citta) {
+    return (citta ? cercaCitta(citta).then(function (c) { if (!c) throw new Error("citta"); return c; }) : posizione()).then(function (p) {
       if (!p) return {ok: false, msg: "Non riesco a leggere la posizione: consenti l'accesso alla posizione al sito."};
       var u = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=6";
       return Promise.all([fetch(u).then(function (r) { return r.json(); }),
         fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + p.lat + "&longitude=" + p.lon + "&localityLanguage=it").then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (x) {
-        var m = x[0], g = x[1], c = m.current, d = m.daily, h = m.hourly, out = {luogo: g.city || g.locality || "la tua posizione", aggiornato: c.time,
+        var m = x[0], g = x[1], c = m.current, d = m.daily, h = m.hourly, out = {luogo: p.nome || g.city || g.locality || "la tua posizione", aggiornato: c.time,
           ora: {temp: Math.round(c.temperature_2m), perc: Math.round(c.apparent_temperature), umid: c.relative_humidity_2m, vento: Math.round(c.wind_speed_10m), pioggia: c.precipitation, codice: c.weather_code, desc: WMO[c.weather_code] || ""}, ore: [], giorni: []};
         var adesso = c.time; for (var i = 0; i < h.time.length && out.ore.length < 12; i++) if (h.time[i] >= adesso.slice(0, 13) + ":00") out.ore.push({h: h.time[i].slice(11, 16), t: Math.round(h.temperature_2m[i]), codice: h.weather_code[i], pp: h.precipitation_probability[i]});
         for (var k = 0; k < d.time.length; k++) out.giorni.push({giorno: k === 0 ? "oggi" : k === 1 ? "domani" : GIORNI[new Date(d.time[k] + "T12:00").getDay()], min: Math.round(d.temperature_2m_min[k]), max: Math.round(d.temperature_2m_max[k]), codice: d.weather_code[k], desc: WMO[d.weather_code[k]] || "", pp: d.precipitation_probability_max[k], alba: d.sunrise[k].slice(11, 16), tramonto: d.sunset[k].slice(11, 16)});
-        scrivi("jv_meteo", out); return {ok: true, r: out};
+        if (!citta) scrivi("jv_meteo", out); return {ok: true, r: out};
       });
-    }).catch(function () { var c = leggi("jv_meteo", null); return c ? {ok: true, r: Object.assign({vecchio: true}, c)} : {ok: false, msg: "Il meteo richiede internet."}; });
+    }).catch(function (e) { if (citta) return {ok: false, msg: e && e.message === "citta" ? "Non trovo la citta " + citta + ": me la ripeti?" : "Non riesco a leggere il meteo di " + citta + " adesso."}; var c = leggi("jv_meteo", null); return c ? {ok: true, r: Object.assign({vecchio: true}, c)} : {ok: false, msg: "Il meteo richiede internet."}; });
   };
   JV.sempre.tel_meteo = 1;
   window.JVstrumenti = {posizione: posizione};

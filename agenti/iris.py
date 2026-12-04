@@ -8,7 +8,10 @@ NOME = "WhatsApp"
 
 
 def riconosce(c):
-    return re.search(r"\b(whats\s?app|watsapp|what'?s\s?app|uozap|wazzap)\b", c) is not None
+    if re.search(r"\b(mail|email|posta|sms)\b", c):
+        return False
+    return re.search(r"\b(whats\s?app|watsapp|what'?s\s?app|uozap|wazzap)\b", c) is not None or \
+        re.search(r"\bmessaggi (non letti|in attesa|nuovi|ricevuti)\b|\bchi mi ha scritto\b|\bho (nuovi |dei )?messaggi\b|\b(leggi|leggimi)\b.*\b(ultimo|ultimi) messagg", c) is not None
 
 
 def _elenco():

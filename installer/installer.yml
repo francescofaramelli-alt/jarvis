@@ -2,7 +2,9 @@ name: Installer Jarvis
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main, master]
+permissions:
+  contents: write
 jobs:
   windows:
     runs-on: windows-latest
@@ -28,6 +30,7 @@ jobs:
           Remove-Item dist\app\prova_*.py, dist\app\patch_agenda.py, dist\app\diagnosi_ai.py, dist\app\config_email.py -ErrorAction SilentlyContinue
           Copy-Item agenti, ui, cloudflare dist\app\ -Recurse
           Get-ChildItem dist\app -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+          "1.0.${{ github.run_number }}" | Set-Content dist\app\versione.txt
           "" | Set-Content dist\app\installato.flag
       - name: Prova che parte
         shell: pwsh
@@ -39,7 +42,19 @@ jobs:
         run: |
           choco install innosetup -y --no-progress
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DVersione=1.0.${{ github.run_number }} installer\jarvis.iss
+      - name: Pacchetto per gli aggiornamenti
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\app -Force | Where-Object { $_.Name -ne "installato.flag" } | Compress-Archive -DestinationPath dist\Jarvis-app.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-Installa
           path: dist/Jarvis-Installa.exe
+      - name: Pubblica la versione
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Jarvis 1.0.${{ github.run_number }}
+          files: |
+            dist/Jarvis-Installa.exe
+            dist/Jarvis-app.zip

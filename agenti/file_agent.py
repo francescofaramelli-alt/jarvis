@@ -496,6 +496,16 @@ def riconosce(c):
         return True
     if re.search(r"\b(organizza|riordina|ordina|sistema|pulisci)\b.*\b(download|scaricati|desktop|scrivania)\b", c):
         return True
+    if re.search(r"\bduplicat[oiae]\b", c):
+        return True
+    if re.search(r"\b(elimina|cancella|butta|rimuovi|getta)\b.*\b(file|documento|pdf|foto|immagine)\b", c):
+        return True
+    if re.search(r"\b(sposta|spostami)\b.*\b(file|documento|pdf|foto|immagine)\b.*\b(in|nella|nei|su|sul)\b", c):
+        return True
+    if re.search(r"\b(crea|creami|fai|nuova)\b.*\bcartella\b", c) and not re.search(r"\b(apri)\b", c):
+        return True
+    if re.search(r"\bapri\b.*\b(file|documento|pdf)\b", c):
+        return True
     verbo = re.search(r"\b(crea|creami|genera|generami|fai|scrivi|prepara)\b", c)
     tipo = re.search(r"\b(word|excel|documento|foglio|tabella|file)\b", c)
     if verbo and tipo:
@@ -555,6 +565,16 @@ def esegui(c):
         return _cmd_su_elenco(c)
     if re.search(r"\briassumi\b", c):
         return _cmd_riassumi(c)
+    if re.search(r"\bduplicat[oiae]\b", c):
+        return _cmd_duplicati(c)
+    if re.search(r"\b(elimina|cancella|butta|rimuovi|getta)\b.*\b(file|documento|pdf|foto|immagine)\b", c):
+        return _cmd_elimina_file(c)
+    if re.search(r"\b(sposta|spostami)\b.*\b(file|documento|pdf|foto|immagine)\b.*\b(in|nella|nei|su|sul)\b", c):
+        return _cmd_sposta_file(c)
+    if re.search(r"\b(crea|creami|fai|nuova)\b.*\bcartella\b", c) and not re.search(r"\bapri\b", c):
+        return _cmd_nuova_cartella(c)
+    if re.search(r"\bapri\b.*\b(file|documento|pdf)\b", c):
+        return _cmd_apri_file(c)
     if re.search(r"\bapri\b", c) and re.search(r"\bcartella\b|\bdownload\b", c) and not re.search(r"\bultim", c):
         return _cmd_apri_cartella(c)
     if re.search(r"\b(trova|trovami|cerca|cercami)\b", c):
@@ -650,7 +670,8 @@ def _cmd_apri_cartella(c):
     nome = next((v for k, v in CARTELLE_VOCE.items() if re.search(rf"\b{k}\b", c)), None)
     r = radici().get(nome or "")
     if not r:
-        return "Quale cartella vuoi aprire? Download, Documenti, Desktop, Immagini o Jarvis."
+        from agenti import pc_ai
+        return pc_ai.esegui(c)  # una cartella con un altro nome: la cerca l'AI
     os.startfile(str(r))
     return f"Ho aperto la cartella {nome}."
 
@@ -672,8 +693,168 @@ def _cmd_riordina(c):
 
 def _conferma(c):
     cartella, nome = _att.get("cartella"), _att.get("nome", "")
+    az = dict(_att)
     _att.clear()
     if re.match(r"(no|annulla|lascia)", c.strip()):
         return "Va bene, non tocco niente."
+    if az.get("tipo") == "elimina":
+        r = elimina(az["percorsi"])
+        return f"Fatto, ho messo {r['eliminati']} " + ("file" if r["eliminati"] != 1 else "file") + " nel cestino. Puoi recuperarlo da lì." if r["eliminati"] else \
+            "Non sono riuscito a eliminarlo."
+    if az.get("tipo") == "rinomina":
+        try:
+            src = Path(az["percorso"]); dst = src.with_name(az["nuovo"])
+            if dst.exists():
+                return "Esiste già un file con quel nome, non rinomino."
+            src.rename(dst)
+        except Exception as e:
+            return f"Non sono riuscito a rinominarlo: {e}"
+        return f"Fatto, ora si chiama {az['nuovo']}."
+    if az.get("tipo") == "sposta":
+        import shutil
+        try:
+            dest = Path(az["dest"]); dest.mkdir(parents=True, exist_ok=True)
+            nuovo = dest / Path(az["percorso"]).name
+            if nuovo.exists():
+                return "Nella cartella di destinazione c'è già un file con lo stesso nome, non sposto niente."
+            shutil.move(az["percorso"], str(nuovo))
+        except Exception as e:
+            return f"Non sono riuscito a spostarlo: {e}"
+        return f"Fatto, ho spostato {Path(az['percorso']).name} in {dest.name}."
     n = riordina(cartella)
     return f"Fatto. Ho riordinato {n} file in {nome}. Se cambi idea dì annulla il riordino."
+
+
+def _cmd_nuova_cartella(c):
+    m = re.search(r"cartella\s+(?:chiamata\s+|di nome\s+|nuova\s+)?(.+)$", c)
+    nome = re.sub(r"[^\w \-]", "", (m.group(1) if m else "")).strip()[:40]
+    if not nome:
+        return "Come vuoi chiamare la cartella?"
+    base_dir = radici().get("Documenti") or Path.home() / "Documents"
+    dest = Path(base_dir) / nome
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+        os.startfile(str(dest))
+    except Exception as e:
+        return f"Non sono riuscito a creare la cartella: {e}"
+    return f"Ho creato la cartella {nome} in Documenti."
+
+
+def _cmd_apri_file(c):
+    resto = re.sub(r"\b(apri|aprimi|il|lo|la|un|file|documento|pdf|di|del|della|chiamato|nome|per favore)\b", " ", c)
+    parole = re.findall(r"[a-zàèéìòù0-9]{2,}", resto)
+    if not parole:
+        return "Quale file vuoi aprire?"
+    voci, tot = cerca(" ".join(parole), None, 5)
+    voci = [v for v in voci if not v.get("dir")]
+    if not voci:
+        return "Non ho trovato nessun file con questo nome."
+    try:
+        apri(voci[0]["percorso"])
+    except Exception as e:
+        return f"Non riesco ad aprirlo: {e}"
+    return f"Ho aperto {voci[0]['nome']}." + (f" Ne ho trovati altri {tot - 1}, dimmi se vuoi vederli." if tot > 1 else "")
+
+
+def _trova_uno(c, togli):
+    resto = re.sub(togli, " ", c)
+    parole = re.findall(r"[a-zàèéìòù0-9]{2,}", resto)
+    if not parole:
+        return None, "Quale file?"
+    voci, tot = cerca(" ".join(parole), None, 5)
+    voci = [v for v in voci if not v.get("dir")]
+    if not voci:
+        return None, "Non ho trovato nessun file con questo nome."
+    return voci, tot
+
+
+def _cmd_elimina_file(c):
+    voci, tot = _trova_uno(c, r"\b(elimina|eliminami|cancella|butta|rimuovi|getta|il|lo|la|un|file|documento|pdf|foto|immagine|di|del|della|chiamato|nome|per favore)\b")
+    if voci is None:
+        return tot
+    v = voci[0]
+    _att.clear()
+    _att.update({"tipo": "elimina", "percorsi": [v["percorso"]], "t": time.time()})
+    return f"Metto nel cestino {v['nome']}? Lo puoi recuperare dal cestino. Dì sì o no." + (f" Ne ho trovati altri {tot - 1} simili." if tot > 1 else "")
+
+
+def _cmd_sposta_file(c):
+    m = re.search(r"\b(?:in|nella|nei|su|sul)\s+(?:cartella\s+)?(\w+)\s*$", c)
+    dest_nome = m.group(1) if m else ""
+    r = radici()
+    dest = next((r[v] for k, v in CARTELLE_VOCE.items() if k == dest_nome and v in r), None)
+    if dest is None:
+        for nome, pth in r.items():
+            if nome.lower() == dest_nome:
+                dest = pth
+    if dest is None and dest_nome and dest_nome not in ("cartella",):
+        dest = (r.get("Documenti") or Path.home() / "Documents") / dest_nome
+    if dest is None:
+        return "In quale cartella lo sposto? Per esempio: Documenti, Download o Desktop."
+    cerca_c = c[:m.start()] if m else c
+    voci, tot = _trova_uno(cerca_c, r"\b(sposta|spostami|il|lo|la|un|file|documento|pdf|foto|immagine|di|del|della|chiamato|nome|per favore)\b")
+    if voci is None:
+        return tot
+    v = voci[0]
+    _att.clear()
+    _att.update({"tipo": "sposta", "percorso": v["percorso"], "dest": str(dest), "t": time.time()})
+    return f"Sposto {v['nome']} in {Path(dest).name}? Dì sì o no."
+
+
+def _duplicati():
+    import hashlib
+    from collections import defaultdict
+    per_dim = defaultdict(list)
+    n = 0
+    for nome in ("Download", "Documenti", "Desktop", "Immagini"):
+        rad = radici().get(nome)
+        if not rad:
+            continue
+        for p in map(Path, _scandisci(rad, 4, 6000)):
+            if n > 20000:
+                break
+            try:
+                if p.is_file() and p.stat().st_size > 20000 and p.suffix.lower() not in TEMPORANEI:
+                    per_dim[p.stat().st_size].append(p)
+                    n += 1
+            except Exception:
+                continue
+    gruppi = []
+    for dim, lista in per_dim.items():
+        if len(lista) < 2:
+            continue
+        per_hash = defaultdict(list)
+        for p in lista:
+            try:
+                h = hashlib.md5()
+                with open(p, "rb") as f:
+                    h.update(f.read(1 << 20))
+                per_hash[h.hexdigest()].append(p)
+            except Exception:
+                continue
+        gruppi += [(dim, g) for g in per_hash.values() if len(g) > 1]
+    return gruppi
+
+
+def _cmd_duplicati(c):
+    if re.search(r"\b(mostra\w*|fammi vedere|apri|vedere|visualizza)\b", c):
+        from agenti import pc_ai
+        return pc_ai.esegui(c)  # li cerca e apre la cartella dove si trovano
+    try:
+        g = _duplicati()
+    except Exception as e:
+        return f"Non sono riuscito a cercare i duplicati: {e}"
+    if not g:
+        return "Non ho trovato file duplicati in Download, Documenti, Desktop e Immagini."
+    sprecati = sum(d * (len(x) - 1) for d, x in g)
+    extra = []
+    for d, x in g:
+        x.sort(key=lambda p: p.stat().st_mtime)
+        extra += [str(p) for p in x[1:]]
+    spazio = f"{sprecati / 1e6:.0f} megabyte" if sprecati >= 1e6 else f"{sprecati / 1e3:.0f} kilobyte"
+    t = (f"Ho trovato {len(g)} file ripetuti" if len(g) != 1 else "Ho trovato un file ripetuto") + f", che occupano {spazio} in più."
+    if re.search(r"\b(elimina|cancella|togli|butta|rimuovi)\b", c):
+        _att.clear()
+        _att.update({"tipo": "elimina", "percorsi": extra, "t": time.time()})
+        return t + f" Metto nel cestino {len(extra)} copie, le più recenti, e tengo gli originali? Dì sì o no."
+    return t + " Dimmi elimina i duplicati se vuoi metterli nel cestino, tenendo l'originale."

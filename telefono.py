@@ -26,7 +26,7 @@ import eventi
 AQUI = Path(__file__).parent
 FILE = base.DATI / "telefono.json"
 PORTA = 8765
-BLOCCATI = ("telefono_", "esci", "pronto_pc")
+BLOCCATI = ("telefono_", "esci", "pronto_pc", "diagnosi_", "aggiorna_")
 
 _api = None
 _server = None
@@ -177,7 +177,7 @@ v.onclick=vai;c.onkeydown=function(e){if(e.key==='Enter')vai()};
 var q=new URLSearchParams(location.search).get('c');if(q){c.value=q;vai()}
 </script></body></html>"""
 
-SHIM = '<script src="/offline.js"></script><script src="/strumenti.js"></script><script src="/foto.js"></script><script src="/web.js"></script><script src="/spotify.js"></script>'
+SHIM = '<script src="/offline.js"></script><script src="/strumenti.js"></script><script src="/foto.js"></script><script src="/web.js"></script><script src="/spotify.js"></script><script src="/voce_tel.js"></script>'
 
 MANIFEST = {"id": "/", "name": "Jarvis", "short_name": "Jarvis", "description": "Il tuo assistente personale", "lang": "it", "start_url": "/", "scope": "/",
             "display": "standalone", "orientation": "portrait", "background_color": "#02070d", "theme_color": "#02070d",
@@ -187,8 +187,8 @@ MANIFEST = {"id": "/", "name": "Jarvis", "short_name": "Jarvis", "description": 
 
 
 SW_JS = r"""
-const V = 'jv9';
-const STATICI = ['/offline.js', '/strumenti.js', '/foto.js', '/web.js', '/spotify.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const V = 'jv13';
+const STATICI = ['/offline.js', '/strumenti.js', '/foto.js', '/web.js', '/spotify.js', '/voce_tel.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { var vecchie = k.filter(function (x) { return x !== V; });
   /* porto con me la pagina salvata, cosi' l'app si apre anche subito dopo un aggiornamento */
@@ -281,7 +281,7 @@ class Gestore(BaseHTTPRequestHandler):
             return self._invia(200, SW_JS, "application/javascript")
         if p == "/ping":
             return self._json(200, {"ok": True})
-        if p in ("/offline.js", "/strumenti.js", "/foto.js", "/web.js", "/spotify.js"):
+        if p in ("/offline.js", "/strumenti.js", "/foto.js", "/web.js", "/spotify.js", "/voce_tel.js"):
             f = AQUI / "ui" / p[1:]
             return self._invia(200, f.read_bytes() if f.exists() else b"", "application/javascript; charset=utf-8")
         ok = _valido(self._token())
@@ -349,9 +349,59 @@ class Gestore(BaseHTTPRequestHandler):
         except Exception as e:
             return self._json(200, {"err": str(e)[:150]})
 
+    def _stt(self):
+        """Voce dal telefono: audio grezzo 16 kHz mono 16 bit -> testo, con Vosk sul PC (offline)."""
+        if not _valido(self._token()):
+            return self._json(401, {"err": "non abbinato"})
+        n = int(self.headers.get("Content-Length") or 0)
+        dati = self.rfile.read(n) if 0 < n <= 2_000_000 else b""
+        try:
+            import base as _b
+            import vosk_it
+            # di norma sul telefono ascolta Chrome (piu' affidabile); il PC trascrive solo se hai scelto "Solo offline"
+            if str(_b.CONFIG.get("riconoscimento", "auto")) != "offline" or not vosk_it.disponibile():
+                return self._json(200, {"pronto": False})
+            if not dati:
+                return self._json(200, {"pronto": True})
+            import array
+            a = array.array("h")
+            a.frombytes(dati[: len(dati) // 2 * 2])
+            picco = max((abs(x) for x in a), default=0)
+            modo = str(_b.CONFIG.get("riconoscimento", "auto"))
+            t, motore = "", ""
+            if modo != "offline":
+                try:
+                    import speech_recognition as _sr
+                    t = _sr.Recognizer().recognize_google(_sr.AudioData(dati, 16000, 2), language="it-IT").lower()
+                    motore = "google"
+                except Exception:
+                    t = ""
+            if not t:
+                t = vosk_it.trascrivi_pcm(dati) or ""
+                motore = "vosk"
+            try:
+                import wave
+                with wave.open(str(_b.DATI / "ultimo_tel.wav"), "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(16000)
+                    w.writeframes(dati)
+            except Exception:
+                pass
+            try:
+                with open(_b.DATI / "mic.log", "a", encoding="utf-8") as fh:
+                    fh.write(time.strftime("%H:%M:%S ") + "telefono: %.1fs, picco %d, %s, testo: %s\n" % (len(a) / 16000, picco, motore, t[:60]))
+            except Exception:
+                pass
+            return self._json(200, {"pronto": True, "t": t})
+        except Exception as e:
+            return self._json(200, {"pronto": False, "err": str(e)[:120]})
+
     def do_POST(self):
         if self.path.split("?")[0] == "/foto":
             return self._foto()
+        if self.path.split("?")[0] == "/stt":
+            return self._stt()
         n = int(self.headers.get("Content-Length") or 0)
         try:
             dati = json.loads(self.rfile.read(n).decode("utf-8") or "{}") if n < 2_000_000 else {}
@@ -364,6 +414,23 @@ class Gestore(BaseHTTPRequestHandler):
             return self._json(401, {"err": "non abbinato"})
         if p == "/sync":
             return self._sincronizza(dati)
+        if p == "/tts":
+            testo = str(dati.get("testo", ""))[:700]
+            mp3, errore = b"", ""
+            try:
+                import voce as _v
+                mp3 = _v.mp3_per_telefono(testo) if testo.strip() else b""
+            except Exception as e:
+                errore = str(e)[:100]
+                print("(tts telefono:", e, ")")
+            try:
+                with open(base.DATI / "mic.log", "a", encoding="utf-8") as fh:
+                    fh.write(time.strftime("%H:%M:%S ") + "voce telefono: %s, %d byte %s [%s]\n" % (base.CONFIG.get("voce"), len(mp3), errore, testo[:40]))
+            except Exception:
+                pass
+            if not mp3:
+                return self._json(200, {"err": "voce non disponibile"})
+            return self._invia(200, mp3, "audio/mpeg")
         if p == "/chiavi":
             # le chiavi AI vanno solo al telefono gia' abbinato e restano solo li'
             try:
@@ -430,7 +497,7 @@ class Gestore(BaseHTTPRequestHandler):
             if q in gia:
                 fatte.append(q)
                 continue
-            if not re.fullmatch(r"(codex_[a-z_]+|invia|sp_token|agenda_aggiungi)", n) or n in ("codex_file",) or not callable(getattr(_api, n, None)):
+            if not re.fullmatch(r"(codex_[a-z_]+|invia|sp_token|agenda_aggiungi|nexus_fatto_aggiungi|nexus_fatto_modifica|nexus_fatto_togli|nexus_pers_salva|impostazioni_salva|aurora_config_salva|agenda_completa|agenda_elimina|agenda_posticipa)", n) or n in ("codex_file",) or not callable(getattr(_api, n, None)):
                 fatte.append(q)       # funzione non ammessa: la scarto
                 continue
             try:
@@ -468,6 +535,13 @@ class Gestore(BaseHTTPRequestHandler):
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # il telefono che chiude la connessione e' normale: niente messaggi d'errore nel registro
+        e = sys.exc_info()[1]
+        if isinstance(e, (ConnectionError, TimeoutError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
     allow_reuse_address = True
 
 

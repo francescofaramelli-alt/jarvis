@@ -6,7 +6,7 @@ import base
 
 F = base.FILE_CONFIG
 VOCI = ("it-IT-IsabellaNeural", "it-IT-DiegoNeural", "it-IT-ElsaNeural")
-AI = ("gemini", "openrouter", "cohere")
+AI = ("gemini", "openrouter", "cohere", "groq", "mistral")
 
 
 def _nome_in_memoria():
@@ -28,6 +28,14 @@ def _anticipo():
         return 10
 
 
+def _vosk():
+    try:
+        import vosk_it
+        return vosk_it.disponibile()
+    except Exception:
+        return False
+
+
 def leggi():
     c = base.CONFIG
     k = c.get("ai_chiavi") or {}
@@ -35,21 +43,34 @@ def leggi():
         "nome": c.get("nome_utente") or _nome_in_memoria(),
         "citta": c.get("citta", ""),
         "voce": c.get("voce", VOCI[0]),
+        "voce_velocita": c.get("voce_velocita", "+4%"),
+        "voce_tono": c.get("voce_tono", "+0Hz"),
+        "riconoscimento": c.get("riconoscimento", "auto"),
+        "vosk_pronto": _vosk(),
         "musica": "spotify" if (c.get("musica") == "spotify" and base.EDIZIONE == "prime") else "youtube",
         "edizione": base.EDIZIONE,
         "usa_outlook": bool(c.get("usa_outlook")),
         "google_presente": bool(c.get("google_ical")),
         "briefing_automatico": bool(c.get("briefing_automatico")),
+        "ricapitolo_sera": c.get("ricapitolo_sera") is not False,
+        "ricapitolo_ora": int(c.get("ricapitolo_ora", 19)),
         "briefing_notizie": c.get("briefing_notizie", True) is not False,
         "agenda_anticipo": _anticipo(),
         "mail_avvisi": c.get("mail_avvisi", "tutte") if c.get("mail_avvisi") in ("tutte", "importanti", "nessuna") else "tutte",
         "mail_importanti": ", ".join(c.get("mail_importanti", [])) if isinstance(c.get("mail_importanti"), list) else str(c.get("mail_importanti") or ""),
         "sentinel_avvisi": c.get("sentinel_avvisi", True) is not False,
+        "sentinel_disco": c.get("sentinel_disco", True) is not False,
+        "sentinel_ram": c.get("sentinel_ram", True) is not False,
+        "sentinel_cpu": c.get("sentinel_cpu", True) is not False,
+        "sentinel_bat": c.get("sentinel_bat", True) is not False,
+        "sentinel_rete": c.get("sentinel_rete", True) is not False,
+        "sentinel_riavvio": c.get("sentinel_riavvio", True) is not False,
         "agenda_conflitti": c.get("agenda_conflitti", True) is not False,
         "agenda_pranzo": c.get("agenda_pranzo", True) is not False,
         "agenda_inizio": int(c.get("agenda_inizio", 9) or 9),
         "agenda_fine": int(c.get("agenda_fine", 18) or 18),
         "whatsapp": bool(c.get("whatsapp")),
+        "ascolto_sempre": bool(c.get("ascolto_sempre")),
         "whatsapp_avvisi": c.get("whatsapp_avvisi", True) is not False,
         "whatsapp_telefono": c.get("whatsapp_telefono", True) is not False,
         "chiavi": {n: bool(k.get(n)) for n in AI},
@@ -90,9 +111,16 @@ def salva(d):
                 pass
     if d.get("voce") in VOCI:
         cfg["voce"] = d["voce"]
+    import re as _re
+    if d.get("riconoscimento") in ("auto", "offline", "google"):
+        cfg["riconoscimento"] = d["riconoscimento"]
+    if isinstance(d.get("voce_velocita"), str) and _re.fullmatch(r"[+-]\d{1,2}%", d["voce_velocita"]):
+        cfg["voce_velocita"] = d["voce_velocita"]
+    if isinstance(d.get("voce_tono"), str) and _re.fullmatch(r"[+-]\d{1,2}Hz", d["voce_tono"]):
+        cfg["voce_tono"] = d["voce_tono"]
     if d.get("musica") == "youtube" or (d.get("musica") == "spotify" and base.EDIZIONE == "prime"):
         cfg["musica"] = d["musica"]
-    for k in ("usa_outlook", "briefing_automatico", "briefing_notizie", "whatsapp", "whatsapp_avvisi", "whatsapp_telefono", "agenda_conflitti", "agenda_pranzo", "sentinel_avvisi"):
+    for k in ("ascolto_sempre", "usa_outlook", "briefing_automatico", "ricapitolo_sera", "briefing_notizie", "whatsapp", "whatsapp_avvisi", "whatsapp_telefono", "agenda_conflitti", "agenda_pranzo", "sentinel_avvisi", "sentinel_disco", "sentinel_ram", "sentinel_cpu", "sentinel_bat", "sentinel_rete", "sentinel_riavvio"):
         if k in d:
             cfg[k] = bool(d[k])
     if "agenda_anticipo" in d:
@@ -100,7 +128,7 @@ def salva(d):
             cfg["agenda_anticipo"] = max(0, min(120, int(d["agenda_anticipo"])))
         except Exception:
             pass
-    for k, lo, hi in (("agenda_inizio", 5, 12), ("agenda_fine", 14, 23)):
+    for k, lo, hi in (("agenda_inizio", 5, 12), ("agenda_fine", 14, 23), ("ricapitolo_ora", 16, 22)):
         if k in d:
             try:
                 cfg[k] = max(lo, min(hi, int(d[k])))

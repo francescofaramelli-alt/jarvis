@@ -1,3 +1,4 @@
+import re
 """Memoria condivisa: chi e' l'utente e cosa ha detto di ricordare. Vale per tutte le AI."""
 import json
 import threading
@@ -56,6 +57,51 @@ def dimentica(parola):
         return len(lista) - len(nuovi)
 
 
+# ---------------- abitudini osservate (da tutti gli agenti) ----------------
+ABIT = base.DATI / "abitudini.json"
+_ETICHETTE = {"musica": "Ascolta spesso: {}.", "notizie": "Segue le notizie su: {}.", "agenti": "Usa soprattutto questi agenti di Jarvis: {}.",
+              "titoli": "Cerca spesso: {}.", "luoghi": "Chiede spesso di: {}.", "momenti": "Momenti in cui usa di piu' Jarvis: {}."}
+_ABIT_LOCK = threading.Lock()
+
+
+def osserva(categoria, voce, peso=1):
+    """Un agente segnala qualcosa che l'utente ha fatto o scelto: serve a conoscerlo meglio. Salvo solo conteggi, mai testi interi."""
+    try:
+        if personalita().get("impara") == "no":
+            return
+        voce = re.sub(r"\s+", " ", str(voce or "")).strip(" .,;")[:40].lower()
+        if len(voce) < 2 or categoria not in _ETICHETTE:
+            return
+        with _ABIT_LOCK:
+            d = _leggi(ABIT, {})
+            c = d.setdefault(categoria, {})
+            c[voce] = round(c.get(voce, 0) + peso, 2)
+            if sum(c.values()) > 150:  # col tempo contano di piu' le cose recenti
+                c = {k: round(v * 0.6, 2) for k, v in c.items() if v * 0.6 >= 0.5}
+                d[categoria] = c
+            _scrivi(ABIT, d)
+    except Exception as e:
+        print("(osserva:", e, ")")
+
+
+def abitudini(minimo=2, quante=4):
+    """Le abitudini piu' marcate, come frasi da dare alle AI."""
+    d = _leggi(ABIT, {})
+    frasi = []
+    for cat, etich in _ETICHETTE.items():
+        c = d.get(cat) or {}
+        top = [k for k, v in sorted(c.items(), key=lambda x: -x[1]) if v >= minimo][:quante]
+        if top:
+            frasi.append(etich.format(", ".join(top)))
+    return " ".join(frasi)
+
+
+def abitudini_azzera():
+    with _ABIT_LOCK:
+        _scrivi(ABIT, {})
+    return True
+
+
 def profilo():
     """Testo da dare a qualunque AI come conoscenza dell'utente."""
     lista = fatti()
@@ -65,6 +111,9 @@ def profilo():
     r = riassunto()
     if r:
         t += " Riassunto delle conversazioni passate con lui: " + r
+    ab = abitudini()
+    if ab:
+        t += " Abitudini che hai notato in lui: " + ab
     return t
 
 
@@ -152,7 +201,7 @@ def stile():
     d = personalita()
     t = "Sei Jarvis, assistente personale " + TONI[d["tono"]][1] + ". Rispondi sempre in italiano. " + LUNGHEZZE[d["lunghezza"]][1]
     if d["chiamami"]:
-        t += " Chiama l'utente " + d["chiamami"] + "."
+        t += " L'utente si chiama " + d["chiamami"] + ": usa il nome spesso ma con naturalezza: in saluti, battute e conferme, variando la posizione (a volte a meta' frase o alla fine), mai all'inizio di ogni risposta e mai due risposte di fila. Parli SEMPRE direttamente a lui, dandogli del tu: mai in terza persona e mai frasi come 'se " + d["chiamami"] + " non e' ancora sveglio' o 'se stai ascoltando'; non commentare se sia sveglio, presente o occupato. Il nome solo come richiamo diretto."
     if d["extra"]:
         t += " Istruzioni dell'utente sul tuo modo di essere: " + d["extra"]
     return t

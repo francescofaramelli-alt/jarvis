@@ -28,7 +28,13 @@ def collegato():
 
 
 def _leggi():
-    return json.loads(FILE.read_text(encoding="utf-8"))
+    for i in range(4):  # il file puo' essere in scrittura in quel momento (rinnovo del token)
+        try:
+            return json.loads(FILE.read_text(encoding="utf-8"))
+        except ValueError:
+            if i == 3:
+                raise
+            time.sleep(0.2)
 
 
 def _token():
@@ -61,7 +67,10 @@ def _api(metodo, percorso, query=None, corpo=None):
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             t = r.read().decode()
-            return json.loads(t) if t.strip() else {}
+            try:
+                return json.loads(t) if t.strip() else {}
+            except ValueError:
+                return {}  # risposta non JSON (succede con alcuni comandi): il comando e' comunque andato a buon fine
     except urllib.error.HTTPError as e:
         testo = e.read().decode(errors="replace")
         if e.code == 404 and "NO_ACTIVE_DEVICE" in testo.upper() or e.code == 404 and percorso.startswith("/me/player"):
@@ -143,6 +152,10 @@ def cerca(testo, tipi, limite=5):
 def riproduci(uri):
     corpo = {"uris": [uri]} if uri.startswith("spotify:track:") else {"context_uri": uri}
     _con_dispositivo("PUT", "/me/player/play", corpo=corpo)
+
+
+def in_coda(uri):
+    _con_dispositivo("POST", "/me/player/queue", {"uri": uri})
 
 
 def pausa():

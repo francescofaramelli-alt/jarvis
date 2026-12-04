@@ -19,7 +19,7 @@ _in_attesa = {"titolo": None, "ripeti": None, "evento": False, "durata": None, "
               "conferma": None, "tutti": False, "t": 0.0}
 _ultimo = {"id": None, "t": 0.0}
 
-PAROLE = ["appuntament", "promemoria", "ricordami", "ricordarmi", "agenda", "impegni", "impegno"]
+PAROLE = ["compleanno", "anniversario", "onomastico", "appuntament", "promemoria", "ricordami", "ricordarmi", "agenda", "impegni", "impegno"]
 CREA = r"\b(fissa|fissami|segna|segnami|metti|mettimi|crea|aggiungi|prenota|programma|organizza|inserisci|pianifica)\b"
 EVENTO = r"\b(riunione|riunioni|appuntamento|incontro|meeting|call|videochiamata|colloquio|visita|conferenza)\b"
 INTERR = (r"^\s*(?:jarvis\s*,?\s*)?(?:cosa|che|qual\w*|quanti|quante|quando|dimmi|elenca|leggi|mostra\w*|ho|sono|c'è|"
@@ -51,8 +51,36 @@ def _attesa():
     return False
 
 
+ANTICIPO_RX = r"\b(avvisami|avvertimi|ricordamelo|ricordami)\b.*\b(\d{1,3}|cinque|dieci|quindici|venti|trenta|quaranta|sessanta)\s*(minut|ora|ore)\w*\s+prima\b.*\b(event|impegn|appuntament|riunion)|\banticipo\b.*\b(event|avvis)"
+_NUM = {"cinque": 5, "dieci": 10, "quindici": 15, "venti": 20, "trenta": 30, "quaranta": 40, "sessanta": 60}
+
+
+def _imposta_anticipo(c):
+    m = re.search(r"(\d{1,3}|cinque|dieci|quindici|venti|trenta|quaranta|sessanta)\s*(minut|ora|ore)", c)
+    if not m:
+        return "Quanti minuti prima vuoi essere avvisato?"
+    n = int(m.group(1)) if m.group(1).isdigit() else _NUM[m.group(1)]
+    if m.group(2).startswith("or"):
+        n *= 60
+    n = max(1, min(120, n))
+    try:
+        import impostazioni
+        impostazioni.salva({"agenda_anticipo": n})
+    except Exception:
+        base.CONFIG["agenda_anticipo"] = n
+    return f"Va bene, ti avviso {n} minuti prima degli eventi."
+
+
 def riconosce(c):
     if _attesa():
+        return True
+    if re.search(r"\b(disco|dischi|ram|gigabyte|giga|archiviazione)\b", c):
+        return False
+    if re.search(r"\b(nota|note|appunto|appunti|lista della spesa|spesa)\b", c):
+        return False
+    if re.search(ANTICIPO_RX, c):
+        return True
+    if re.match(r"\s*ripeti\b.*\bogni\s+(giorno|settimana|mese|anno|luned|marted|mercoled|gioved|venerd|sabato|domenica)", c):
         return True
     if any(p in c for p in PAROLE) or _sembra_promemoria(c):
         return True
@@ -134,16 +162,21 @@ def _titolo(t):
     return (t[:1].upper() + t[1:]) if t else "Promemoria"
 
 
-_RIPETI = {"giorno": "ogni giorno", "settimana": "ogni settimana", "mese": "ogni mese"}
+_RIPETI = {"giorno": "ogni giorno", "settimana": "ogni settimana", "mese": "ogni mese", "anno": "ogni anno"}
 
 
 # ---------------- creazione ----------------
 def _prepara(c):
     """Estrae titolo, data, durata. Restituisce un dizionario."""
+    c = re.sub(r"^\s*(?:jarvis\s*,?\s*)?ripeti\s+", "", c)
     dur = quando.durata(c)
     c2 = re.sub(r"\bper\s+(?:(?:\d+|un|uno|una|due|tre|quattro|cinque|sei|dieci|quindici|venti|trenta|quaranta|quarantacinque)\s*'?\s*)?"
                 r"(?:minut[oi]|ora|ore)\b|\bper\s+mezz'?\s?ora\b", " ", c, flags=re.I)
+    if re.search(r"\b(compleanno|anniversario|onomastico)\b", c2, re.I) and not re.search(r"\bogni anno\b", c2, re.I):
+        c2 += " ogni anno"
     r = quando.analizza(c2)
+    if re.search(r"\b(compleanno|anniversario|onomastico)\b", r["residuo"], re.I):
+        r["residuo"] = re.sub(r"\b(di|del|della)\s+(\w)", lambda m: m.group(1) + " " + m.group(2).upper(), r["residuo"])
     return {"titolo": _titolo(r["residuo"]), "dt": r["dt"], "ha_ora": r["ha_ora"], "ripeti": r["ripeti"], "durata": dur}
 
 
@@ -264,6 +297,8 @@ def _completa_attesa(c):
 def esegui(c):
     c = c.strip()
     _attesa()
+    if re.search(ANTICIPO_RX, c.lower()) and _in_attesa["conferma"] is None and _in_attesa["titolo"] is None and not _in_attesa["tutti"]:
+        return _imposta_anticipo(c.lower())
     if _in_attesa["conferma"] is not None:
         return _risposta_conferma(c)
     if _in_attesa["tutti"]:
@@ -715,7 +750,7 @@ def dati():
             dt = datetime.datetime.fromisoformat(v["quando"])
         except Exception:
             continue
-        if dt < adesso - datetime.timedelta(days=1) and not v.get("ripeti"):
+        if dt < adesso - datetime.timedelta(hours=1) and not v.get("ripeti"):
             continue
         voci.append({"id": v["id"], "titolo": v["titolo"], "quando": dt.isoformat(), "ripeti": v.get("ripeti"),
                      "scaduto": dt < adesso})

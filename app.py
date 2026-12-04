@@ -1,6 +1,7 @@
 """Jarvis: app con finestra e icona nell'area di notifica."""
 import json
 import os
+from pathlib import Path
 import queue
 import re
 import socket
@@ -22,7 +23,13 @@ if os.path.exists(os.path.join(BASE_DIR, "installato.flag")) and not os.environ.
 if sys.stdout is None or "pythonw" in os.path.basename(sys.executable).lower():
     _casa = os.environ.get("JARVIS_CASA") or BASE_DIR
     os.makedirs(os.path.join(_casa, "dati"), exist_ok=True)
-    _registro = open(os.path.join(_casa, "dati", "app.log"), "a", encoding="utf-8", buffering=1)
+    _percorso_log = os.path.join(_casa, "dati", "app.log")
+    try:
+        if os.path.getsize(_percorso_log) > 2_000_000:  # il registro non cresce all'infinito: tengo l'ultimo
+            os.replace(_percorso_log, _percorso_log + ".vecchio")
+    except OSError:
+        pass
+    _registro = open(_percorso_log, "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = _registro
 
 # Una sola copia di Jarvis alla volta (altrimenti due microfoni in ascolto)
@@ -31,6 +38,11 @@ try:
     _blocco_istanza.bind(("127.0.0.1", 47653))
 except OSError:
     print("Jarvis e' gia' in esecuzione.")
+    try:
+        import barra as _b
+        _b.mostra_esistente()
+    except Exception:
+        pass
     sys.exit(0)
 
 import pystray
@@ -48,6 +60,8 @@ import spotify
 import base
 import impostazioni
 import wa_ponte
+import sfera
+import rapida
 import telefono as _telefono
 from agenti import ricerca as _ricerca, babel as _babel, briefing as _briefing, codex as _codex, musica as _musica, video as _video, foto as _foto, atlas as _atlas
 from voce import STATO
@@ -59,6 +73,8 @@ finestra = None
 icona = None
 _avvisato = {"fatto": False}
 
+
+_contaerr = {"n": 0}
 
 class Api:
     """Funzioni che la pagina puo' chiamare."""
@@ -248,6 +264,12 @@ class Api:
     def nexus_pers_salva(self, tono, lunghezza, chiamami, extra, impara="si"):
         return self._m(lambda: _memoria.personalita_salva(tono=tono, lunghezza=lunghezza, chiamami=chiamami, extra=extra, impara="no" if impara == "no" else "si"))
 
+    def nexus_abitudini(self):
+        return self._m(lambda: {"testo": _memoria.abitudini(1, 6)})
+
+    def nexus_abitudini_azzera(self):
+        return self._m(_memoria.abitudini_azzera)
+
     def nexus_storia(self, testo=""):
         return self._m(lambda: _memoria.cronologia(str(testo)[:80], 300))
 
@@ -377,6 +399,22 @@ class Api:
         except Exception as e:
             print("(layout:", e, ")")
 
+    def layout_nomi_leggi(self):
+        try:
+            with open(os.path.join(str(base.DATI), "layout_nomi.json"), encoding="utf-8") as f:
+                return f.read()
+        except Exception:
+            return None
+
+    def layout_salva_nomi(self, testo):
+        try:
+            json.loads(testo)
+            os.makedirs(str(base.DATI), exist_ok=True)
+            with open(os.path.join(str(base.DATI), "layout_nomi.json"), "w", encoding="utf-8") as f:
+                f.write(testo)
+        except Exception as e:
+            print("(layout nomi:", e, ")")
+
     def _agenda(self, risultato=None):
         from agenti import agenda
         out = dict(risultato or {"ok": True, "msg": ""})
@@ -486,6 +524,8 @@ class Api:
 
     # ---------------- ATLAS ----------------
     def atlas_notizie(self, tema="principali"):
+        if str(tema).strip().lower() not in ("", "principali"):
+            _memoria.osserva("notizie", str(tema)[:40])
         return self._m(_atlas.notizie_tema, str(tema)[:80], 20)
 
     def atlas_riassumi(self, url, titolo, descrizione=""):
@@ -645,6 +685,221 @@ class Api:
         except Exception as e:
             return {"ok": False, "msg": str(e)}
 
+    # ---- file trascinati su FORGE / FOTO ----
+    _EXT_RIL = {".docx", ".doc", ".xlsx", ".xlsm", ".xls", ".csv", ".txt", ".md", ".pdf", ".pptx", ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".heic", ".rtf", ".json", ".html"}
+
+    def _cartella_ril(self):
+        from agenti import file_agent
+        d = file_agent.CARTELLA / "Rilasciati"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def rilascia(self, nome, dati_b64):
+        """Riceve un file trascinato nella finestra: ne tengo una copia di lavoro (l'originale non si tocca mai)."""
+        import base64
+        import time as _t
+        try:
+            nome = re.sub(r'[\\/:*?"<>|]', "_", str(nome or "file")).strip(" .")[:120] or "file"
+            p = Path(nome)
+            if p.suffix.lower() not in self._EXT_RIL:
+                return {"ok": False, "msg": "Questo tipo di file non lo gestisco: " + (p.suffix or "senza estensione")}
+            dati = base64.b64decode(str(dati_b64 or ""), validate=False)
+            if not dati or len(dati) > 60 * 1024 * 1024:
+                return {"ok": False, "msg": "File vuoto o troppo grande (massimo 60 MB)."}
+            d = self._cartella_ril()
+            for f in d.iterdir():  # pulizia: via le copie vecchie di 30 giorni
+                try:
+                    if f.is_file() and _t.time() - f.stat().st_mtime > 30 * 86400:
+                        f.unlink()
+                except Exception:
+                    pass
+            dest = d / p.name
+            n = 2
+            while dest.exists():
+                dest = d / f"{p.stem}_{n}{p.suffix}"
+                n += 1
+            dest.write_bytes(dati)
+            if dest.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".heic"):
+                try:
+                    from agenti import foto
+                    foto.consenti(str(dest.parent))
+                except Exception:
+                    pass
+            return {"ok": True, "percorso": str(dest), "nome": dest.name, "kb": round(len(dati) / 1024)}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)[:200]}
+
+    def rilascio_esegui(self, percorsi, istruzione):
+        """Passa a Jarvis i file rilasciati e quello che vuoi farne."""
+        istruzione = (istruzione or "").strip()[:1500]
+        base_ril = self._cartella_ril().resolve()
+        ok = []
+        for p in (percorsi or [])[:8]:
+            try:
+                q = Path(str(p)).resolve()
+                if q.exists() and base_ril in q.parents:
+                    ok.append(str(q))
+            except Exception:
+                pass
+        if not ok or not istruzione:
+            return {"ok": False, "msg": "Trascina almeno un file e scrivi cosa vuoi farne."}
+        testo = ("[file] File rilasciati dall'utente, sono copie di lavoro che puoi modificare direttamente: "
+                 + "; ".join("\u00ab" + x + "\u00bb" for x in ok) + ". Richiesta: " + istruzione
+                 + ". Usa gli strumenti sul file indicato (leggilo se serve), poi dimmi cosa hai fatto e come si chiama il file risultante.")
+        coda.put(testo)
+        return {"ok": True}
+
+    def rilascio_cartella(self):
+        try:
+            os.startfile(str(self._cartella_ril()))
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)[:150]}
+
+    def routine_elenco(self):
+        from agenti import routine
+        return routine.elenco()
+
+    def routine_aggiungi(self, giorni, ora, comando):
+        from agenti import routine
+        return routine.aggiungi(giorni, ora, comando)
+
+    def routine_elimina(self, rid):
+        from agenti import routine
+        return routine.elimina(rid)
+
+    def routine_attiva(self, rid, si):
+        from agenti import routine
+        return routine.attiva(rid, si)
+
+    def routine_esegui(self, rid):
+        from agenti import routine
+        return routine.esegui_ora(rid)
+
+    def scorciatoie_elenco(self):
+        from agenti import scorciatoie
+        return scorciatoie.elenco()
+
+    def scorciatoie_aggiungi(self, nome, passi):
+        from agenti import scorciatoie
+        return scorciatoie.aggiungi(nome, passi)
+
+    def scorciatoie_elimina(self, sid):
+        from agenti import scorciatoie
+        return scorciatoie.elimina(sid)
+
+    def scorciatoie_attiva(self, sid, si):
+        from agenti import scorciatoie
+        return scorciatoie.attiva(sid, si)
+
+    def scorciatoie_esegui(self, sid):
+        from agenti import scorciatoie
+        return scorciatoie.esegui_id(sid)
+
+    def conosco_grafo(self):
+        from agenti import conosco
+        try:
+            return conosco.grafo()
+        except Exception as e:
+            return {"persone": [], "progetti": [], "legami": [], "errore": str(e)[:100]}
+
+    def barra_rapida(self):
+        try:
+            return rapida.apri_ora()
+        except Exception:
+            return False
+
+    def backup_stato(self):
+        from agenti import backup
+        return backup.stato()
+
+    def backup_ora(self):
+        from agenti import backup
+        p = backup.fai("manuale")
+        return dict(backup.stato(), ok=bool(p))
+
+    def aggiorna_stato(self):
+        import aggiorna
+        return aggiorna.stato()
+
+    def aggiorna_controlla(self):
+        import aggiorna
+        return aggiorna.controlla()
+
+    def aggiorna_installa(self):
+        import aggiorna
+        ok, msg = aggiorna.installa()
+        return {"ok": ok, "msg": msg}
+
+    def diagnosi_controlla(self):
+        import diagnosi
+        return [{"nome": x["nome"], "ok": x["ok"], "dettaglio": x["dettaglio"]} for x in diagnosi.controlla()]
+
+    def diagnosi_ripara(self):
+        import diagnosi
+        return diagnosi.ripara()
+
+    def registra_errore(self, testo):
+        """Errori dell'interfaccia: finiscono nel registro (massimo 40 per avvio)."""
+        _contaerr["n"] += 1
+        if _contaerr["n"] <= 40:
+            print("[interfaccia]", str(testo)[:300])
+        return True
+
+    def apri_log(self):
+        try:
+            p = os.path.join(os.environ.get("JARVIS_CASA") or BASE_DIR, "dati", "app.log")
+            if os.path.exists(p):
+                os.startfile(p)
+                return True
+        except Exception as e:
+            print("(apri_log:", e, ")")
+        return False
+
+    def voce_prova(self, voce_nome, velocita, tono):
+        import re as _re
+        import voce as _voce
+        if voce_nome not in impostazioni.VOCI or not _re.fullmatch(r"[+-]\d{1,2}%", str(velocita)) or not _re.fullmatch(r"[+-]\d{1,2}Hz", str(tono)):
+            return False
+        threading.Thread(target=_voce.prova, args=(voce_nome, str(velocita), str(tono)), daemon=True).start()
+        return True
+
+    def riepiloghi(self):
+        """Una riga per ogni agente, per le tessere in basso: cosa c'e' da sapere o da fare."""
+        out = {}
+        def prova(k, f):
+            try:
+                t = f()
+                if t:
+                    out[k] = t
+            except Exception as e:
+                print("(riepilogo", k, ":", e, ")")
+        def hermes():
+            from agenti import email_agent
+            if not email_agent._account() and not email_agent._outlook_attivo():
+                return "posta non collegata"
+            n = email_agent._raccogli(1, False)[0]
+            return f"{n} non lette" if n else "nessuna mail nuova"
+        def forge():
+            from agenti import file_agent
+            r = file_agent.recenti(1)
+            return ("ultimo: " + r[0]["nome"][:28]) if r else "nessun file recente"
+        def oracle():
+            s = _ricerca.storia()
+            return ("ultima: " + s[0]["domanda"][:28]) if s else "pronto a cercare"
+        def babel():
+            s = _babel.storia()
+            return ("ultimo: " + (s[0].get("titolo") or "")[:28]) if s else "IT \u21c4 EN \u00b7 pronto"
+        def atlas():
+            voci = _atlas.listino()[:2]
+            q = [x for x in _atlas.quote_gruppo([(x["simbolo"], x["nome"]) for x in voci]) if not x.get("errore")] if voci else []
+            if q:
+                return " \u00b7 ".join(f"{x['nome'][:12]} {'+' if x['var'] >= 0 else ''}{x['var']:.1f}%".replace(".", ",") for x in q)
+            return "notizie e mercati"
+        for k, f in (("hermes", hermes), ("forge", forge), ("oracle", oracle), ("babel", babel), ("atlas", atlas)):
+            prova(k, f)
+        return out
+
     def hermes_dati(self, forza=False):
         try:
             from agenti import email_agent
@@ -652,6 +907,14 @@ class Api:
             return {"ok": True, "contatori": d["contatori"], "messaggi": d["messaggi"], "errori": d["errori"]}
         except Exception as e:
             return {"ok": False, "msg": str(e), "contatori": [], "messaggi": [], "errori": []}
+
+    def hermes_inviate(self, forza=False):
+        try:
+            from agenti import email_agent
+            d = email_agent.inviate(bool(forza), 15)
+            return {"ok": True, "messaggi": d["messaggi"], "errori": d["errori"]}
+        except Exception as e:
+            return {"ok": False, "msg": str(e), "messaggi": [], "errori": []}
 
     def hermes_leggi(self, identificativo):
         try:
@@ -866,6 +1129,22 @@ class Api:
     def stop(self):
         STATO["interrompi"] = True
 
+    def ascolto(self, attivo):
+        STATO["ascolto_off"] = not attivo
+        if not attivo:
+            eventi.emetti("stato", stato="ascolto")
+        return bool(attivo)
+
+    def tema_salva(self, nome):
+        sfera.tema(str(nome)[:12])
+        return True
+
+    def sfera_mostra(self, si):
+        return sfera.mostra(bool(si))
+
+    def sfera_stato(self):
+        return base.CONFIG.get("sfera", True) is not False
+
     def muto(self, spento):
         STATO["silenzioso"] = bool(spento)
         return STATO["silenzioso"]
@@ -878,6 +1157,8 @@ def inoltra(tipo, dati):
     try:
         pacchetto = json.dumps(dict(dati, tipo=tipo), ensure_ascii=False)
         finestra.evaluate_js(f"jarvisEvento({pacchetto})")
+        if tipo in ("stato", "avviso"):
+            sfera.evento(tipo, dati)
     except Exception:
         pass
 
@@ -928,7 +1209,7 @@ def nucleo():
     time.sleep(1.5)  # lascia caricare la pagina
     try:
         live.avvia()
-        wa_ponte.avvia(jarvis.parla)
+        wa_ponte.avvia(jarvis.proattivo.avviso_voce(jarvis.parla))
         jarvis.avvia_thread(coda, tastiera=False)
         jarvis.ciclo(coda)
     except Exception:
@@ -942,6 +1223,11 @@ def _apri_finestra_video(url, titolo):
 
 def main():
     global finestra, icona
+    try:
+        import barra
+        barra.avvia()
+    except Exception as e:
+        print("(barra:", e, ")")
     eventi.sottoscrivi(inoltra)
     _video.apri_hook = _apri_finestra_video
     api = Api()
@@ -950,14 +1236,27 @@ def main():
         "Jarvis", UI, js_api=api, width=1180, height=760, min_size=(900, 600),
         background_color="#02070d", hidden=NASCOSTO)
     finestra.events.closing += alla_chiusura
+    try:
+        sfera.crea(webview, mostra_finestra, esci)
+    except Exception as e:
+        print("(sfera:", e, ")")
+    try:
+        rapida.avvia(api.invia, mostra_finestra)
+    except Exception as e:
+        print("(barra rapida:", e, ")")
 
     menu = pystray.Menu(
         pystray.MenuItem("Apri Jarvis", lambda *_: mostra_finestra(), default=True),
         pystray.MenuItem("Voce attiva", alterna_voce, checked=lambda item: not STATO["silenzioso"]),
+        pystray.MenuItem("Sfera sempre visibile", lambda *_: sfera.mostra(base.CONFIG.get("sfera", True) is False), checked=lambda item: base.CONFIG.get("sfera", True) is not False),
         pystray.MenuItem("Esci", esci))
     icona = pystray.Icon("Jarvis", immagine_icona(), "Jarvis", menu)
     icona.run_detached()
 
+    try:
+        barra.icona_finestra("Jarvis")
+    except Exception:
+        pass
     webview.start(nucleo)
 
 
@@ -966,4 +1265,9 @@ if __name__ == "__main__":
         main()
     except Exception:
         traceback.print_exc()
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(0, "Jarvis non e' riuscito a partire.\n\nI dettagli sono nel file dati\\app.log dentro la cartella di Jarvis.\nProva a chiudere e riaprire Jarvis; se si ripete, mandami le ultime righe di quel file.", "Jarvis", 0x10)
+        except Exception:
+            pass
         raise
